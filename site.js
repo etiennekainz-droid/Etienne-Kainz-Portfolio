@@ -737,7 +737,7 @@
   // its hand on screen, the second click on the label, a card or the hint
   // under the pile opens the page. A click elsewhere or Escape lets go.
   const DECK_SIZE = 6; // tools/thumbs.py writes this many cards per category
-  const DECK_VERSION = "41880704"; // filled in by tools/pages.py, so no old cards show from a cache
+  const DECK_VERSION = "f8ecc23b"; // filled in by tools/pages.py, so no old cards show from a cache
   // The pile around its centre, in card widths and heights, and each card's
   // turn in degrees; later cards lie on top.
   const DECK_SLOTS = [

@@ -6,7 +6,10 @@ assets/thumbs/<category>-<n>.webp (site.js deals them out when a category is
 pointed at). The picks are the most striking picture of each project or page,
 not simply the first ones. The last card of each list lies on top of the pile,
 so put the strongest picture last. A pick can be (path, crop) to zoom in, the
-crop given as fractions of the picture: (left, top, right, bottom).
+crop given as fractions of the picture: (left, top, right, bottom), or
+(path, share) to show a picture on a plain background larger than usual, the
+share being how much of the card it takes up. See-through project pictures
+stand on black like on their pages, logos on white.
 
 Link pictures: one 1200 x 630 JPEG per page in assets/share/<page>.jpg. The
 home page's, assets/share/home.jpg, was drawn by hand and is left alone.
@@ -28,9 +31,9 @@ PICKS = {  # six each, in step with DECK_SIZE in site.js
         "assets/projects/scissor-lift/render-below.webp",
         ("assets/projects/nc-01/split.webp", (0.11, 0.0, 0.81, 1.0)),
         "assets/projects/rod-end/render-bearing.webp",
-        ("assets/projects/countershaft/render-end.webp", (0.02, 0.1, 0.98, 0.86)),
+        "assets/projects/countershaft/eingriff.webp",
         "assets/projects/nc-01/wall-glow.webp",
-        "assets/projects/countershaft/render-gears.webp",
+        ("assets/projects/countershaft/schnitt.webp", 0.98),
     ],
     "drawings": [
         "assets/drawings/dwg-01.jpg",
@@ -87,12 +90,13 @@ def flat_background(im):
     return tuple(sum(c[i] for c in corners) // 4 for i in range(3))
 
 
-def card(src, crop=None):
+def card(src, view=None):
     with Image.open(os.path.join(ROOT, src)) as im:
         im = ImageOps.exif_transpose(im).convert("RGBA")
-        white = Image.new("RGBA", im.size, (255, 255, 255, 255))
-        im = Image.alpha_composite(white, im).convert("RGB")  # transparent logos on white
-        if crop:
+        paper = Image.new("RGBA", im.size, "black" if src.startswith("assets/projects/") else "white")
+        im = Image.alpha_composite(paper, im).convert("RGB")
+        if isinstance(view, tuple):
+            crop = view
             w, h = im.size
             im = im.crop((round(crop[0] * w), round(crop[1] * h), round(crop[2] * w), round(crop[3] * h)))
             return ImageOps.fit(im, SIZE, Image.LANCZOS)
@@ -100,7 +104,8 @@ def card(src, crop=None):
         if bg is None:
             return ImageOps.fit(im, SIZE, Image.LANCZOS)
         # Plain background: show the whole picture, padded with that colour.
-        im.thumbnail((int(SIZE[0] * 0.86), int(SIZE[1] * 0.86)), Image.LANCZOS)
+        share = view or 0.86
+        im.thumbnail((int(SIZE[0] * share), int(SIZE[1] * share)), Image.LANCZOS)
         out = Image.new("RGB", SIZE, bg)
         out.paste(im, ((SIZE[0] - im.width) // 2, (SIZE[1] - im.height) // 2))
         return out
@@ -132,11 +137,11 @@ def main():
         if len(sources) != COUNT:
             sys.exit(f"{key}: {len(sources)} pictures, need {COUNT}")
         for n, pick in enumerate(sources, 1):
-            src, crop = pick if isinstance(pick, tuple) else (pick, None)
+            src, view = pick if isinstance(pick, tuple) else (pick, None)
             if not os.path.exists(os.path.join(ROOT, src)):
                 sys.exit(f"{key}: missing {src}")
             dst = os.path.join(OUT, f"{key}-{n}.webp")
-            card(src, crop).save(dst, "WEBP", quality=78, method=6)
+            card(src, view).save(dst, "WEBP", quality=78, method=6)
             print(f"{key}-{n}.webp  {os.path.getsize(dst) // 1024:>3} KB  <- {src}")
 
 
