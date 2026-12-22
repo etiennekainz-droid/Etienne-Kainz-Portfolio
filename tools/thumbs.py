@@ -40,7 +40,7 @@ PICKS = {  # six each, in step with DECK_SIZE in site.js
         "assets/drawings/dwg-06.png",
         "assets/drawings/dwg-09.jpg",
         "assets/drawings/tmr-l-ar-desk.webp",
-        "assets/projects/countershaft/fusion-gears.webp",
+        ("assets/projects/countershaft/kreislauf.webp", (0.0, 0.1, 1.0, 0.725)),
         "assets/drawings/tmr-l-cfd-v2-mesh.webp",
     ],
     "aerial": [
