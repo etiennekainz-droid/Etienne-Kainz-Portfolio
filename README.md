@@ -49,8 +49,9 @@ nothing when there is nothing to do.
 wide places. Take the location out of photos first (EXIF).
 
 **Pictures by others** carry their source in the caption: photos by NASA, which
-are free to use with that credit, and the Baby Shark model (CC BY 4.0). Any
-other picture needs its owner's permission first.
+are free to use with that credit, and the Baby Shark model (CC BY 4.0). The
+trade study's PDF names its pictures on the last page. Any other picture needs
+its owner's permission first.
 
 **The drawn figures** (hover power, nozzle contour, chamber sizing) are
 calculated by `tools/figures.js` from the numbers of the study and the lecture.
