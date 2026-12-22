@@ -61,9 +61,9 @@ PICKS = {  # six each, in step with DECK_SIZE in site.js
     ],
 }
 SHARE = {
-    "projects": "assets/projects/countershaft/render-gears.webp",
+    "projects": "assets/projects/countershaft/schnitt.webp",
     "night-light": "assets/projects/nc-01/back-lit.webp",
-    "countershaft": "assets/projects/countershaft/render-iso.webp",
+    "countershaft": "assets/projects/countershaft/schnitt.webp",
     "rod-end": "assets/projects/rod-end/render-iso.webp",
     "scissor-lift": "assets/projects/scissor-lift/render-below.webp",
     "vtol-study": ("assets/projects/vtol/arch-quad.png", (0.0, 0.1, 1.0, 1.0)),
@@ -72,7 +72,7 @@ SHARE = {
     "drawings": "assets/drawings/tmr-l-cfd-v2-mesh.webp",
     "aerial": "assets/aerial/aerial-23.jpg",
 }
-WHOLE = {"rocket-sim", "scissor-lift"}  # shown whole on its own background instead of cropped
+WHOLE = {"projects", "countershaft", "rocket-sim", "scissor-lift"}  # shown whole on its own background instead of cropped
 COUNT = 6
 SIZE = (480, 360)
 SHARE_SIZE = (1200, 630)
@@ -90,11 +90,16 @@ def flat_background(im):
     return tuple(sum(c[i] for c in corners) // 4 for i in range(3))
 
 
+def on_paper(im, src):
+    """The picture upright and without see-through parts: projects on black, logos on white."""
+    im = ImageOps.exif_transpose(im).convert("RGBA")
+    paper = Image.new("RGBA", im.size, "black" if src.startswith("assets/projects/") else "white")
+    return Image.alpha_composite(paper, im).convert("RGB")
+
+
 def card(src, view=None):
     with Image.open(os.path.join(ROOT, src)) as im:
-        im = ImageOps.exif_transpose(im).convert("RGBA")
-        paper = Image.new("RGBA", im.size, "black" if src.startswith("assets/projects/") else "white")
-        im = Image.alpha_composite(paper, im).convert("RGB")
+        im = on_paper(im, src)
         if isinstance(view, tuple):
             crop = view
             w, h = im.size
@@ -114,7 +119,7 @@ def card(src, view=None):
 def link_picture(src, crop=None, whole=False):
     with Image.open(os.path.join(ROOT, src)) as im:
         icc = im.info.get("icc_profile")
-        im = ImageOps.exif_transpose(im).convert("RGB")
+        im = on_paper(im, src)
     if icc:  # plain sRGB: not every service reads colour profiles
         im = ImageCms.profileToProfile(im, io.BytesIO(icc), ImageCms.createProfile("sRGB"))
     if crop:

@@ -829,6 +829,17 @@ main {
   aspect-ratio: auto;
 }
 
+/* Shown whole in the frame of its neighbours, on black. */
+.gallery--projects .item--whole .item__media,
+.gallery--sheet .item--whole .item__media {
+  background: #000;
+}
+
+.gallery--projects .item--whole .item__media img,
+.gallery--sheet .item--whole .item__media img {
+  object-fit: contain;
+}
+
 a.item__media {
   cursor: zoom-in;
 }
@@ -1091,14 +1102,6 @@ a.item__media {
 .gallery--sheet .item__media img {
   aspect-ratio: 3 / 2;
   object-fit: cover;
-}
-
-.gallery--sheet .item--whole .item__media {
-  background: #000;
-}
-
-.gallery--sheet .item--whole .item__media img {
-  object-fit: contain;
 }
 
 /* The shaft, free on the sky as well: its file is empty above and below. */
