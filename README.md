@@ -48,6 +48,14 @@ nothing when there is nothing to do.
 `item--small` on the figure keeps a picture under about 700 px wide out of the
 wide places. Take the location out of photos first (EXIF).
 
+**Pictures by others** carry their source in the caption: photos by NASA, which
+are free to use with that credit, and the Baby Shark model (CC BY 4.0). Any
+other picture needs its owner's permission first.
+
+**The drawn figures** (hover power, nozzle contour, chamber sizing) are
+calculated by `tools/figures.js` from the numbers of the study and the lecture.
+It is only needed when one of them changes; its first lines say how to run it.
+
 **A project.** Copy a project page and change its text, its pictures and, in
 the head, the title, the description and the addresses. Then add a card to
 `projects.html`, a line to `sitemap.xml` and a picture to `SHARE` in
