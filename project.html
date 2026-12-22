@@ -2,54 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="An engineering project by Etienne Kainz.">
-  <meta name="author" content="Etienne Kainz">
-  <meta property="og:title" content="Project — Etienne Kainz">
-  <meta property="og:description" content="An engineering project by Etienne Kainz.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://etiennekainz.com/assets/brand/k-logo.jpg">
-  <title>Project — Etienne Kainz</title>
-  <link rel="icon" type="image/jpeg" href="assets/brand/k-logo.jpg">
-  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=12">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects — Etienne Kainz</title>
+  <script>
+    // Old links: every project used to be project.html?p=<name> and is now <name>.html.
+    (function () {
+      var name = new URLSearchParams(location.search).get("p");
+      var projects = ["night-light", "countershaft", "rod-end", "scissor-lift", "vtol-study", "rocket-sim", "rocket-design"];
+      location.replace(projects.indexOf(name) < 0 ? "projects.html" : name + ".html");
+    })();
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=projects.html"></noscript>
+  <style>body { background: #000; color: #e8e8e8; font: 16px sans-serif; } a { color: inherit; }</style>
 </head>
-<body data-page="project">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <canvas id="field" class="field" aria-hidden="true"></canvas>
-
-  <header class="site-header">
-    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.png" alt="" width="407" height="900"></a>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span class="menu-toggle__label">Menu</span></button>
-  </header>
-
-  <div class="menu" id="menu" aria-hidden="true">
-    <nav aria-label="Primary">
-      <a href="./">Index</a>
-      <a href="projects.html">Projects</a>
-      <a href="drawings.html">Drawings + Misc</a>
-      <a href="aerial.html">Aerial Photography</a>
-      <a href="certifications.html">Certifications</a>
-    </nav>
-    <div class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></div>
-  </div>
-
-  <main id="main" class="page" tabindex="-1">
-    <div data-project></div>
-      <footer class="site-foot label"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a><span>© Etienne Kainz 2026</span></footer>
-  </main>
-
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image viewer">
-    <button class="lightbox__close" type="button" data-lightbox-close>Close</button>
-    <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous image">←</button>
-    <figure><img src="data:," alt=""><figcaption class="label"><span data-lightbox-caption></span><span data-lightbox-count></span></figcaption></figure>
-    <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next image">→</button>
-  </div>
-
-  <script src="project-data.js?v=19"></script>
-  <script src="field.js?v=12"></script>
-  <script src="site.js?v=11"></script>
-  <script data-goatcounter="https://eckainz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<body>
+  <p><a href="projects.html">Projects</a></p>
 </body>
 </html>

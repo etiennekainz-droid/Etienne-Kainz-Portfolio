@@ -3,39 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Certifications held by Etienne Kainz.">
-  <meta name="author" content="Etienne Kainz">
-  <meta property="og:title" content="Certifications — Etienne Kainz">
-  <meta property="og:description" content="Certifications held by Etienne Kainz.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://etiennekainz.com/assets/brand/k-logo.jpg">
   <title>Certifications — Etienne Kainz</title>
-  <link rel="icon" type="image/jpeg" href="assets/brand/k-logo.jpg">
+  <meta name="description" content="Courses completed by Etienne Kainz alongside Mechanical Engineering at TU Wien: quantum mechanics, mathematics, CAD and the oil and gas industry.">
+  <meta name="author" content="Etienne Kainz">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://etiennekainz.com/certifications.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Etienne Kainz">
+  <meta property="og:title" content="Certifications — Etienne Kainz">
+  <meta property="og:description" content="Courses completed by Etienne Kainz alongside Mechanical Engineering at TU Wien: quantum mechanics, mathematics, CAD and the oil and gas industry.">
+  <meta property="og:url" content="https://etiennekainz.com/certifications.html">
+  <meta property="og:image" content="https://etiennekainz.com/assets/share/home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Etienne Kainz, Portfolio">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=12">
+  <link rel="stylesheet" href="site.css?v=007ce4d7">
+  <script src="field.js?v=69342ca6" defer></script>
+  <script src="site.js?v=fe3d58ed" defer></script>
+  <script src="https://gc.zgo.at/count.js" data-goatcounter="https://eckainz.goatcounter.com/count" async></script>
 </head>
 <body data-page="certifications">
   <a class="skip-link" href="#main">Skip to content</a>
-  <canvas id="field" class="field" aria-hidden="true"></canvas>
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
 
   <header class="site-header">
-    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.png" alt="" width="407" height="900"></a>
+    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.svg" width="407" height="900" alt=""></a>
     <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span class="menu-toggle__label">Menu</span></button>
   </header>
 
-  <div class="menu" id="menu" aria-hidden="true">
+  <div class="menu" id="menu">
     <nav aria-label="Primary">
       <a href="./">Index</a>
       <a href="projects.html">Projects</a>
       <a href="drawings.html">Drawings + Misc</a>
       <a href="aerial.html">Aerial Photography</a>
-      <a href="certifications.html">Certifications</a>
+      <a href="certifications.html" aria-current="page">Certifications</a>
     </nav>
-    <div class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></div>
+    <footer class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></footer>
   </div>
 
-  <main id="main" class="page" tabindex="-1">
+  <main class="page" id="main" tabindex="-1">
     <header class="page-head">
       <h1 class="shine">Certifications</h1>
       <p>Courses completed alongside my studies.</p>
@@ -43,63 +55,70 @@
     <div class="certs">
       <article class="cert">
         <div class="cert__text" data-reveal>
-          <span class="label">Sep 2026</span>
-          <h2>Quantum Mechanics for Engineers — Specialization</h2>
+          <p class="label"><time datetime="2026-09">Sep 2026</time></p>
+          <h2>Quantum Mechanics for Engineers&nbsp;— Specialization</h2>
           <p>University of Colorado Boulder · Coursera</p>
         </div>
         <div class="cert__media">
-          <figure class="item cert__logo is-light" data-reveal data-lightbox data-caption="University of Colorado Boulder"><div class="item__media"><img src="assets/certs/cu-boulder.png" width="1000" height="202" alt="University of Colorado Boulder" loading="eager" decoding="async"></div></figure>
-          <figure class="item" data-reveal data-lightbox data-caption="Quantum Mechanics for Engineers — course figure"><div class="item__media"><img src="assets/certs/fig-quantum.png" width="600" height="600" alt="Quantum Mechanics for Engineers — course figure" loading="eager" decoding="async"></div></figure>
+          <figure class="item cert__logo is-light" data-reveal>
+            <a class="item__media" href="assets/certs/cu-boulder.png" data-caption="University of Colorado Boulder"><img src="assets/certs/cu-boulder.png" width="1000" height="202" alt="University of Colorado Boulder" loading="eager" decoding="async"></a>
+          </figure>
+          <figure class="item is-light" data-reveal>
+            <a class="item__media" href="assets/certs/fig-quantum.png" data-caption="Quantum Mechanics for Engineers — course figure"><img src="assets/certs/fig-quantum.png" srcset="assets/sized/fig-quantum-055c0c27-600.webp 600w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 35vw" width="600" height="600" alt="Quantum Mechanics for Engineers — course figure" loading="eager" decoding="async"></a>
+          </figure>
         </div>
       </article>
       <article class="cert">
         <div class="cert__text" data-reveal>
-          <span class="label">Aug 2025</span>
+          <p class="label"><time datetime="2025-08">Aug 2025</time></p>
           <h2>SOLIDWORKS Foundations: Sketching and Extrusion</h2>
           <p>Dassault Systèmes</p>
         </div>
         <div class="cert__media">
-          <figure class="item cert__logo is-light" data-reveal data-lightbox data-caption="Dassault Systèmes SOLIDWORKS"><div class="item__media"><img src="assets/certs/solidworks.png" width="1024" height="288" alt="Dassault Systèmes SOLIDWORKS" loading="eager" decoding="async"></div></figure>
-          <figure class="item" data-reveal data-lightbox data-caption="SOLIDWORKS — assembly environment"><div class="item__media"><img src="assets/certs/fig-solidworks.png" width="1920" height="1080" alt="SOLIDWORKS — assembly environment" loading="eager" decoding="async"></div></figure>
+          <figure class="item cert__logo is-light" data-reveal>
+            <a class="item__media" href="assets/certs/solidworks.png" data-caption="Dassault Systèmes SOLIDWORKS"><img src="assets/certs/solidworks.png" width="1024" height="288" alt="Dassault Systèmes SOLIDWORKS" loading="eager" decoding="async"></a>
+          </figure>
+          <figure class="item" data-reveal>
+            <a class="item__media" href="assets/certs/fig-solidworks.png" data-caption="SOLIDWORKS — assembly environment"><img src="assets/certs/fig-solidworks.png" srcset="assets/sized/fig-solidworks-52a02717-900.webp 900w, assets/certs/fig-solidworks.png 1920w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 35vw" width="1920" height="1080" alt="SOLIDWORKS — assembly environment" loading="eager" decoding="async"></a>
+          </figure>
         </div>
       </article>
       <article class="cert">
         <div class="cert__text" data-reveal>
-          <span class="label">Jun 2025</span>
+          <p class="label"><time datetime="2025-06">Jun 2025</time></p>
           <h2>Mathematics for Engineers</h2>
           <p>The Hong Kong University of Science and Technology</p>
         </div>
         <div class="cert__media">
-          <figure class="item cert__logo" data-reveal data-lightbox data-caption="HKUST"><div class="item__media"><img src="assets/certs/hkust.jpg" width="640" height="360" alt="HKUST" loading="lazy" decoding="async"></div></figure>
-          <figure class="item" data-reveal data-lightbox data-caption="Mathematics for Engineers — linear algebra course figure"><div class="item__media"><img src="assets/certs/fig-math.jpg" width="1024" height="843" alt="Mathematics for Engineers — linear algebra course figure" loading="lazy" decoding="async"></div></figure>
+          <figure class="item cert__logo is-light" data-reveal>
+            <a class="item__media" href="assets/certs/hkust.jpg" data-caption="The Hong Kong University of Science and Technology"><img src="assets/certs/hkust.jpg" width="640" height="360" alt="The Hong Kong University of Science and Technology" loading="lazy" decoding="async"></a>
+          </figure>
+          <figure class="item is-light" data-reveal>
+            <a class="item__media" href="assets/certs/fig-math.jpg" data-caption="Mathematics for Engineers — linear algebra course figure"><img src="assets/certs/fig-math.jpg" width="1024" height="843" alt="Mathematics for Engineers — linear algebra course figure" loading="lazy" decoding="async"></a>
+          </figure>
         </div>
       </article>
       <article class="cert">
         <div class="cert__text" data-reveal>
-          <span class="label">Mar 2025</span>
+          <p class="label"><time datetime="2025-03">Mar 2025</time></p>
           <h2>Oil &amp; Gas Industry Operations and Markets</h2>
           <p>Duke University · Nicholas School of the Environment</p>
         </div>
         <div class="cert__media">
-          <figure class="item cert__logo is-light" data-reveal data-lightbox data-caption="Duke Nicholas School of the Environment"><div class="item__media"><img src="assets/certs/duke.jpg" width="1189" height="670" alt="Duke Nicholas School of the Environment" loading="lazy" decoding="async"></div></figure>
-          <figure class="item" data-reveal data-lightbox data-caption="Oil &amp; Gas Operations and Markets — offshore operations"><div class="item__media"><img src="assets/certs/fig-oilgas.jpg" width="2000" height="1339" alt="Oil &amp; Gas Operations and Markets — offshore operations" loading="lazy" decoding="async"></div></figure>
+          <figure class="item cert__logo is-light" data-reveal>
+            <a class="item__media" href="assets/certs/duke.jpg" data-caption="Duke Nicholas School of the Environment"><img src="assets/certs/duke.jpg" srcset="assets/sized/duke-1b6a39f4-900.webp 900w, assets/certs/duke.jpg 1189w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 23vw" width="1189" height="670" alt="Duke Nicholas School of the Environment" loading="lazy" decoding="async"></a>
+          </figure>
+          <figure class="item" data-reveal>
+            <a class="item__media" href="assets/certs/fig-oilgas.jpg" data-caption="Oil &amp; Gas Industry Operations and Markets — offshore operations"><img src="assets/certs/fig-oilgas.jpg" srcset="assets/sized/fig-oilgas-04755d42-900.webp 900w, assets/certs/fig-oilgas.jpg 2000w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 35vw" width="2000" height="1339" alt="Oil &amp; Gas Industry Operations and Markets — offshore operations" loading="lazy" decoding="async"></a>
+          </figure>
         </div>
       </article>
     </div>
-      <div class="page-end"><button class="menu-toggle" type="button" data-menu-open aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span>Menu</button></div>
-      <footer class="site-foot label"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a><span>© Etienne Kainz 2026</span></footer>
+    <div class="page-end"><button class="menu-toggle" type="button" data-menu-open aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span>Menu</span></button></div>
+    <footer class="site-foot caption">
+      <a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a>
+      <span>© Etienne Kainz <span data-year>2026</span></span>
+    </footer>
   </main>
-
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image viewer">
-    <button class="lightbox__close" type="button" data-lightbox-close>Close</button>
-    <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous image">←</button>
-    <figure><img src="data:," alt=""><figcaption class="label"><span data-lightbox-caption></span><span data-lightbox-count></span></figcaption></figure>
-    <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next image">→</button>
-  </div>
-
-  <script src="project-data.js?v=19"></script>
-  <script src="field.js?v=12"></script>
-  <script src="site.js?v=11"></script>
-  <script data-goatcounter="https://eckainz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

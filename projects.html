@@ -3,58 +3,97 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <title>Projects — Etienne Kainz</title>
   <meta name="description" content="Engineering projects by Etienne Kainz: machine design, reverse engineering, flight concepts and simulation.">
   <meta name="author" content="Etienne Kainz">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://etiennekainz.com/projects.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Etienne Kainz">
   <meta property="og:title" content="Projects — Etienne Kainz">
   <meta property="og:description" content="Engineering projects by Etienne Kainz: machine design, reverse engineering, flight concepts and simulation.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://etiennekainz.com/assets/brand/k-logo.jpg">
-  <title>Projects — Etienne Kainz</title>
-  <link rel="icon" type="image/jpeg" href="assets/brand/k-logo.jpg">
+  <meta property="og:url" content="https://etiennekainz.com/projects.html">
+  <meta property="og:image" content="https://etiennekainz.com/assets/share/projects.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rendering of the helical gears of a gearbox countershaft">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=12">
+  <link rel="stylesheet" href="site.css?v=007ce4d7">
+  <script src="field.js?v=69342ca6" defer></script>
+  <script src="site.js?v=fe3d58ed" defer></script>
+  <script src="https://gc.zgo.at/count.js" data-goatcounter="https://eckainz.goatcounter.com/count" async></script>
 </head>
 <body data-page="projects">
   <a class="skip-link" href="#main">Skip to content</a>
-  <canvas id="field" class="field" aria-hidden="true"></canvas>
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
 
   <header class="site-header">
-    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.png" alt="" width="407" height="900"></a>
+    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.svg" width="407" height="900" alt=""></a>
     <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span class="menu-toggle__label">Menu</span></button>
   </header>
 
-  <div class="menu" id="menu" aria-hidden="true">
+  <div class="menu" id="menu">
     <nav aria-label="Primary">
       <a href="./">Index</a>
-      <a href="projects.html">Projects</a>
+      <a href="projects.html" aria-current="page">Projects</a>
       <a href="drawings.html">Drawings + Misc</a>
       <a href="aerial.html">Aerial Photography</a>
       <a href="certifications.html">Certifications</a>
     </nav>
-    <div class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></div>
+    <footer class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></footer>
   </div>
 
-  <main id="main" class="page" tabindex="-1">
+  <main class="page" id="main" tabindex="-1">
     <header class="page-head">
       <h1 class="shine">Projects</h1>
-      <p>Machine design, reverse engineering, flight concepts and simulation — from coursework at TU&nbsp;Wien and my own time.</p>
+      <p>Machine design, reverse engineering, flight concepts and simulation, from coursework at TU&nbsp;Wien and from my own time.</p>
     </header>
-    <div class="gallery gallery--drawings gallery--projects" data-project-list></div>
-      <div class="page-end"><button class="menu-toggle" type="button" data-menu-open aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span>Menu</button></div>
-      <footer class="site-foot label"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a><span>© Etienne Kainz 2026</span></footer>
+    <div class="gallery gallery--drawings gallery--projects">
+      <a class="item item--project" href="night-light.html" data-reveal>
+        <div class="item__media"><img src="assets/projects/nc-01/back-lit.webp" srcset="assets/sized/back-lit-494d119a-900.webp 900w, assets/projects/nc-01/back-lit.webp 1414w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1414" height="752" alt="" loading="eager" decoding="async"></div>
+        <h2>Night Light <span class="nb">NC-01</span><span class="item__arrow" aria-hidden="true">↗</span></h2>
+        <p>Wall-mounted red night light, 45&nbsp;mm square: twelve LEDs, a LiPo cell and <span class="nb">USB-C</span>, set out in a two-sheet assembly drawing.</p>
+      </a>
+      <a class="item item--project" href="countershaft.html" data-reveal>
+        <div class="item__media"><img src="assets/projects/countershaft/render-gears.webp" srcset="assets/sized/render-gears-1f292210-900.webp 900w, assets/projects/countershaft/render-gears.webp 2000w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="2000" height="1341" alt="" loading="eager" decoding="async"></div>
+        <h2>Gearbox Countershaft <span class="nb">VGW-0001</span><span class="item__arrow" aria-hidden="true">↗</span></h2>
+        <p>Countershaft for a helical manual gearbox: four gears in module 3 on one 420&nbsp;mm part in case-hardened 16MnCr5.</p>
+      </a>
+      <a class="item item--project" href="rod-end.html" data-reveal>
+        <div class="item__media"><img src="assets/projects/rod-end/render-iso.webp" srcset="assets/sized/render-iso-27dad4ea-900.webp 900w, assets/projects/rod-end/render-iso.webp 1699w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1699" height="1147" alt="" loading="lazy" decoding="async"></div>
+        <h2>Rod End M14&nbsp;— Reverse Engineering<span class="item__arrow" aria-hidden="true">↗</span></h2>
+        <p>A series part measured, sketched by hand and rebuilt in Fusion 360, set out in an assembly drawing at 2:1.</p>
+      </a>
+      <a class="item item--project" href="scissor-lift.html" data-reveal>
+        <div class="item__media"><img src="assets/projects/scissor-lift/render-below.webp" srcset="assets/sized/render-below-8c722f1e-900.webp 900w, assets/projects/scissor-lift/render-below.webp 1864w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1864" height="1256" alt="" loading="lazy" decoding="async"></div>
+        <h2>Screw Jack Lifting Table<span class="item__arrow" aria-hidden="true">↗</span></h2>
+        <p>A lifting table for 350&nbsp;kg with more than 30 self-designed parts, its strength verified to FKM and Roloff/Matek.</p>
+      </a>
+      <a class="item item--project" href="vtol-study.html" data-reveal>
+        <div class="item__media"><img src="assets/projects/vtol/uav-render.png" srcset="assets/sized/uav-render-92b667db-900.webp 900w, assets/projects/vtol/uav-render.png 1280w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1280" height="719" alt="" loading="lazy" decoding="async"></div>
+        <h2>VTOL Propulsion Trade Study<span class="item__arrow" aria-hidden="true">↗</span></h2>
+        <p>Quad-lift with a pusher propeller against tilt-rotor for a small reconnaissance drone, compared in hover and in cruise.</p>
+      </a>
+      <a class="item item--project" href="rocket-sim.html" data-reveal>
+        <div class="item__media"><img src="assets/projects/rocket-sim/results.png" srcset="assets/sized/results-e5f57fdb-900.webp 900w, assets/projects/rocket-sim/results.png 1800w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1800" height="1271" alt="" loading="lazy" decoding="async"></div>
+        <h2>Two-Stage Rocket Simulation<span class="item__arrow" aria-hidden="true">↗</span></h2>
+        <p>An ascent model in Python: thrust, drag, falling mass, staging and an ignition gate on dynamic pressure.</p>
+      </a>
+      <a class="item item--project" href="rocket-design.html" data-reveal>
+        <div class="item__media"><img src="assets/projects/rocket-design/presentation.jpg" srcset="assets/sized/presentation-12172c8a-900.webp 900w, assets/sized/presentation-12172c8a-1700.webp 1700w, assets/projects/rocket-design/presentation.jpg 2060w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="2060" height="1170" alt="" loading="lazy" decoding="async"></div>
+        <h2>Introduction to Rocket Design<span class="item__arrow" aria-hidden="true">↗</span></h2>
+        <p>Thrust chamber geometry, nozzle sizing and turbopump fundamentals in lecture format.</p>
+      </a>
+    </div>
+    <div class="page-end"><button class="menu-toggle" type="button" data-menu-open aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span>Menu</span></button></div>
+    <footer class="site-foot caption">
+      <a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a>
+      <span>© Etienne Kainz <span data-year>2026</span></span>
+    </footer>
   </main>
-
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image viewer">
-    <button class="lightbox__close" type="button" data-lightbox-close>Close</button>
-    <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous image">←</button>
-    <figure><img src="data:," alt=""><figcaption class="label"><span data-lightbox-caption></span><span data-lightbox-count></span></figcaption></figure>
-    <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next image">→</button>
-  </div>
-
-  <script src="project-data.js?v=19"></script>
-  <script src="field.js?v=12"></script>
-  <script src="site.js?v=11"></script>
-  <script data-goatcounter="https://eckainz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

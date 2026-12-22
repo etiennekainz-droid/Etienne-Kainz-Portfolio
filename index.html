@@ -3,42 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Etienne Kainz — French-Austrian Mechanical Engineering student at TU Wien. Projects, drawings, aerial photography and certifications.">
-  <meta name="author" content="Etienne Kainz">
-  <meta property="og:title" content="Etienne Kainz — Portfolio">
-  <meta property="og:description" content="Etienne Kainz — French-Austrian Mechanical Engineering student at TU Wien. Projects, drawings, aerial photography and certifications.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://etiennekainz.com/assets/brand/k-logo.jpg">
   <title>Etienne Kainz — Portfolio</title>
-  <link rel="icon" type="image/jpeg" href="assets/brand/k-logo.jpg">
+  <meta name="description" content="Portfolio of Etienne Kainz, French-Austrian Mechanical Engineering student at TU Wien: projects, technical drawings, aerial photography and certifications.">
+  <meta name="author" content="Etienne Kainz">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://etiennekainz.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Etienne Kainz">
+  <meta property="og:title" content="Etienne Kainz — Portfolio">
+  <meta property="og:description" content="Portfolio of Etienne Kainz, French-Austrian Mechanical Engineering student at TU Wien: projects, technical drawings, aerial photography and certifications.">
+  <meta property="og:url" content="https://etiennekainz.com/">
+  <meta property="og:image" content="https://etiennekainz.com/assets/share/home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Etienne Kainz, Portfolio">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=12">
+  <link rel="stylesheet" href="site.css?v=007ce4d7">
+  <script src="field.js?v=69342ca6" defer></script>
+  <script src="site.js?v=fe3d58ed" defer></script>
+  <script src="https://gc.zgo.at/count.js" data-goatcounter="https://eckainz.goatcounter.com/count" async></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "mainEntity": {
+      "@type": "Person",
+      "name": "Etienne Kainz",
+      "url": "https://etiennekainz.com/",
+      "image": "https://etiennekainz.com/assets/headshot/etienne.jpg",
+      "description": "French-Austrian Mechanical Engineering student at TU Wien",
+      "affiliation": { "@type": "CollegeOrUniversity", "name": "TU Wien", "url": "https://www.tuwien.at/" }
+    }
+  }
+  </script>
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">Skip to content</a>
-  <canvas id="field" class="field" aria-hidden="true"></canvas>
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
 
   <header class="site-header">
-    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.png" alt="" width="407" height="900"></a>
+    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.svg" width="407" height="900" alt=""></a>
     <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span class="menu-toggle__label">Menu</span></button>
   </header>
 
-  <div class="menu" id="menu" aria-hidden="true">
+  <div class="menu" id="menu">
     <nav aria-label="Primary">
-      <a href="./">Index</a>
+      <a href="./" aria-current="page">Index</a>
       <a href="projects.html">Projects</a>
       <a href="drawings.html">Drawings + Misc</a>
       <a href="aerial.html">Aerial Photography</a>
       <a href="certifications.html">Certifications</a>
     </nav>
-    <div class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></div>
+    <footer class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></footer>
   </div>
 
-  <main id="main" class="home" tabindex="-1">
+  <main class="home" id="main" tabindex="-1">
     <h1 class="home__title shine"><span>Etienne Kainz</span> <span>Portfolio</span></h1>
     <div class="home__intro">
-      <img class="home__photo" src="assets/headshot/etienne.jpg?v=3" width="994" height="1324" alt="Etienne Kainz">
+      <img class="home__photo" src="assets/headshot/etienne.jpg?v=3" srcset="assets/sized/etienne-c9e241bf-640.webp 640w, assets/headshot/etienne.jpg?v=3 994w" sizes="(max-width: 760px) 184px, 316px" width="994" height="1324" alt="Etienne Kainz" fetchpriority="high">
       <div class="home__bio">
         <p>French-Austrian Mechanical Engineering student at TU&nbsp;Wien.</p>
         <p>Driven by curiosity.</p>
@@ -52,17 +78,5 @@
     </nav>
     <p class="home__contact"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></p>
   </main>
-
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image viewer">
-    <button class="lightbox__close" type="button" data-lightbox-close>Close</button>
-    <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous image">←</button>
-    <figure><img src="data:," alt=""><figcaption class="label"><span data-lightbox-caption></span><span data-lightbox-count></span></figcaption></figure>
-    <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next image">→</button>
-  </div>
-
-  <script src="project-data.js?v=19"></script>
-  <script src="field.js?v=12"></script>
-  <script src="site.js?v=11"></script>
-  <script data-goatcounter="https://eckainz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rod End M14 — Reverse Engineering — Etienne Kainz</title>
+  <meta name="description" content="Reverse engineering of an M14×2 rod end by Etienne Kainz: measured, sketched by hand and rebuilt in Fusion 360 with an assembly drawing at 2:1.">
+  <meta name="author" content="Etienne Kainz">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://etiennekainz.com/rod-end.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Etienne Kainz">
+  <meta property="og:title" content="Rod End M14 — Reverse Engineering — Etienne Kainz">
+  <meta property="og:description" content="Reverse engineering of an M14×2 rod end by Etienne Kainz: measured, sketched by hand and rebuilt in Fusion 360 with an assembly drawing at 2:1.">
+  <meta property="og:url" content="https://etiennekainz.com/rod-end.html">
+  <meta property="og:image" content="https://etiennekainz.com/assets/share/rod-end.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rendering of the M14 rod end with its spherical plain bearing">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css?v=007ce4d7">
+  <script src="field.js?v=69342ca6" defer></script>
+  <script src="site.js?v=fe3d58ed" defer></script>
+  <script src="https://gc.zgo.at/count.js" data-goatcounter="https://eckainz.goatcounter.com/count" async></script>
+</head>
+<body data-page="project">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.svg" width="407" height="900" alt=""></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span class="menu-toggle__label">Menu</span></button>
+  </header>
+
+  <div class="menu" id="menu">
+    <nav aria-label="Primary">
+      <a href="./">Index</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="drawings.html">Drawings + Misc</a>
+      <a href="aerial.html">Aerial Photography</a>
+      <a href="certifications.html">Certifications</a>
+    </nav>
+    <footer class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></footer>
+  </div>
+
+  <main class="page" id="main" tabindex="-1">
+    <header class="page-head page-head--project">
+      <p class="page-head__meta label"><a href="projects.html">← Projects</a></p>
+      <h1 class="shine">Rod End M14&nbsp;— Reverse Engineering</h1>
+      <div class="page-head__text">
+        <p>A series rod end with an M14×2 male thread (DIN&nbsp;ISO&nbsp;<span class="nb">12240-4</span>, series K), measured and checked against catalogue values, set down in a dimensioned hand drawing and rebuilt in Fusion 360.</p>
+        <p>The model has a C45 housing, a brass bearing shell and a hardened 100Cr6 ball with a Ø14&nbsp;H7 bore and about 16° of tilt. It is set out in an assembly drawing at 2:1.</p>
+      </div>
+    </header>
+    <div class="gallery gallery--drawings">
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/rod-end/render-iso.webp"><img src="assets/projects/rod-end/render-iso.webp" srcset="assets/sized/render-iso-27dad4ea-900.webp 900w, assets/projects/rod-end/render-iso.webp 1699w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1699" height="1147" alt="Render — rod end M14×2, isometric view" loading="eager" decoding="async"></a>
+        <figcaption class="caption">Render&nbsp;— rod end M14×2, isometric view</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/drawings/rod-end-drawing.webp?v=2"><img src="assets/drawings/rod-end-drawing.webp?v=2" srcset="assets/sized/rod-end-drawing-c651d5cd-900.webp 900w, assets/sized/rod-end-drawing-c651d5cd-1700.webp 1700w, assets/drawings/rod-end-drawing.webp?v=2 3000w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="3000" height="2121" alt="Assembly drawing, 2:1 — housing, brass bearing shell, hardened ball, parts list (DE)" loading="eager" decoding="async"></a>
+        <figcaption class="caption">Assembly drawing, 2:1&nbsp;— housing, brass bearing shell, hardened ball, parts list (DE)</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/rod-end/part.jpg"><img src="assets/projects/rod-end/part.jpg" srcset="assets/sized/part-ee81cb97-900.webp 900w, assets/projects/rod-end/part.jpg 1500w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1500" height="2000" alt="Series part — rod end M14×2 with spherical plain bearing" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Series part&nbsp;— rod end M14×2 with spherical plain bearing</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/rod-end/measurement.jpg"><img src="assets/projects/rod-end/measurement.jpg" srcset="assets/sized/measurement-226a40f7-900.webp 900w, assets/projects/rod-end/measurement.jpg 1500w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1500" height="2000" alt="Hand drawing, caliper and the series part" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Hand drawing, caliper and the series part</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/drawings/dwg-15.jpg"><img src="assets/drawings/dwg-15.jpg" srcset="assets/sized/dwg-15-c6fea9a1-900.webp 900w, assets/sized/dwg-15-c6fea9a1-1700.webp 1700w, assets/drawings/dwg-15.jpg 2089w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="2089" height="1170" alt="Dimensioned hand drawing with partial section and shaded sketches" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Dimensioned hand drawing with partial section and shaded sketches</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/rod-end/render-bearing.webp"><img src="assets/projects/rod-end/render-bearing.webp" srcset="assets/sized/render-bearing-108e1be6-900.webp 900w, assets/projects/rod-end/render-bearing.webp 1868w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1868" height="1392" alt="Render — spherical plain bearing, close-up" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Render&nbsp;— spherical plain bearing, close-up</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/rod-end/render-top.webp"><img src="assets/projects/rod-end/render-top.webp" width="960" height="1519" alt="Render — top view" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Render&nbsp;— top view</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/rod-end/render-side.webp"><img src="assets/projects/rod-end/render-side.webp" srcset="assets/sized/render-side-4cb164d3-900.webp 900w, assets/projects/rod-end/render-side.webp 2000w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="2000" height="891" alt="Render — side view, bearing and M14×2 thread" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Render&nbsp;— side view, bearing and M14×2 thread</figcaption>
+      </figure>
+    </div>
+    <div class="page-end"><a class="menu-toggle" href="projects.html"><span>All projects</span></a></div>
+    <footer class="site-foot caption">
+      <a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a>
+      <span>© Etienne Kainz <span data-year>2026</span></span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,233 +1,700 @@
-/* Site behaviour: menu, page changes that keep the background running,
-   pictures flowing in, the home page's preview cards, project pages from
-   project-data.js, and the lightbox. */
-(function () {
+/* Site behaviour: the menu, page changes that keep the background running,
+   pictures flowing in, the home page's preview cards, and the viewer that
+   pictures open in. Every page is plain HTML and can be read without it. */
+(() => {
   "use strict";
 
-  var doc = document;
-  var body = doc.body;
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var field = function () { return window.EKField || { setScene: function () {}, pulse: function () {}, ripple: function () {} }; };
+  const doc = document;
+  const root = doc.documentElement;
+  const body = doc.body;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const calm = () => motion.matches;
+  const noField = { setScene() {}, pulse() {}, ripple() {}, rest() {} };
+  const field = () => window.EKField || noField;
 
-  function qsa(selector, scope) {
-    return Array.prototype.slice.call((scope || doc).querySelectorAll(selector));
-  }
+  const all = (selector, scope) => Array.from((scope || doc).querySelectorAll(selector));
+  const closest = (target, selector) => (target && target.closest ? target.closest(selector) : null);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
-    });
-  }
-
-  function pad(n) {
-    return String(n).padStart(2, "0");
-  }
+  // What a screen reader should hear although nothing on the page has the
+  // focus: the new page after a page change, and how the preview cards open.
+  const status = doc.createElement("p");
+  status.className = "offscreen";
+  status.setAttribute("role", "status");
+  body.appendChild(status);
 
   // ------------------------------------------------------------------ menu
-  var menu = doc.getElementById("menu");
-  var menuToggle = doc.getElementById("menuToggle");
-  var menuLabel = menuToggle && menuToggle.querySelector(".menu-toggle__label");
+  const menu = doc.getElementById("menu");
+  const menuToggle = doc.getElementById("menuToggle");
+  const menuLabel = menuToggle && menuToggle.querySelector(".menu-toggle__label");
+  let menuFrom = null; // what the menu was opened with: it gets the focus back
 
-  function setMenu(open) {
-    if (!menu || !menuToggle) return;
-    body.classList.toggle("menu-open", open);
-    menu.setAttribute("aria-hidden", open ? "false" : "true");
-    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    if (menuLabel) menuLabel.textContent = open ? "Close" : "Menu";
-    if (open && deck) deck.close();
+  const menuOpen = () => root.classList.contains("menu-open");
+
+  // `leaving`: the menu closes because the page changes, which then takes care
+  // of the focus itself.
+  function setMenu(open, leaving) {
+    if (!menu || !menuToggle || open === menuOpen()) return;
+    const main = doc.querySelector("main");
     if (open) {
-      var first = menu.querySelector("a");
-      if (first) first.focus({ preventScroll: true });
+      menuFrom = doc.activeElement;
+      deck.close();
     }
+    root.classList.toggle("menu-open", open);
+    root.classList.toggle("is-locked", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+    if (menuLabel) menuLabel.textContent = open ? "Close" : "Menu";
+    if (open) {
+      const first = menu.querySelector("a");
+      if (first) first.focus({ preventScroll: true });
+      if (main) main.inert = true;
+      return;
+    }
+    if (main) main.inert = false;
+    if (!leaving) {
+      const back = menuFrom && menuFrom !== body && menuFrom.isConnected ? menuFrom : menuToggle;
+      back.focus({ preventScroll: true });
+    }
+    menuFrom = null;
   }
 
-  if (menuToggle) {
-    menuToggle.addEventListener("click", function () {
-      setMenu(!body.classList.contains("menu-open"));
-    });
+  // The page's name in the address: "" for the home page, "projects" for
+  // /projects.html and for /projects, which GitHub Pages serves as well.
+  function pageName(href) {
+    const file = new URL(href, window.location.href).pathname.split("/").pop();
+    return file.replace(/\.html$/, "").replace(/^index$/, "");
   }
-
-  // The button at the end of a page opens the menu too. <main> is swapped on
-  // page changes, so its click is caught here.
-  doc.addEventListener("click", function (event) {
-    if (event.target.closest && event.target.closest("[data-menu-open]")) setMenu(true);
-  });
 
   function markCurrent() {
-    var here = pageKey(window.location.href);
-    qsa(".menu nav a").forEach(function (link) {
-      var target = pageKey(link.href);
-      var current = target === here || (here === "project.html" && target === "projects.html");
-      if (current) link.setAttribute("aria-current", "page");
+    if (!menu) return;
+    const page = body.getAttribute("data-page");
+    const here = page === "project" ? "projects" : page === "404" ? null : pageName(window.location.href);
+    all("nav a", menu).forEach((link) => {
+      if (pageName(link.href) === here) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
   }
 
-  function pageKey(href) {
-    var path = new URL(href, window.location.href).pathname;
-    var file = path.slice(path.lastIndexOf("/") + 1);
-    return file === "" ? "index.html" : file;
-  }
-
-  // ------------------------------------------------------------- reveals
-  var observer = null;
+  // -------------------------------------------------------------- pictures
+  // Those still below the window wait there and flow in as they come up.
+  // Nothing is hidden before this runs, so nothing stays hidden without it.
+  let observer = null;
 
   function reveal(scope) {
-    var targets = qsa("[data-reveal]:not(.is-in)", scope);
-    if (reduced || !("IntersectionObserver" in window)) {
-      targets.forEach(function (el) { el.classList.add("is-in"); });
-      return;
-    }
     if (observer) observer.disconnect();
-    observer = new IntersectionObserver(function (entries) {
-      var entering = entries.filter(function (entry) { return entry.isIntersecting; });
-      entering.forEach(function (entry, index) {
-        entry.target.style.setProperty("--d", (index * 0.09).toFixed(2) + "s");
-        entry.target.classList.add("is-in");
-        observer.unobserve(entry.target);
+    observer = null;
+    all(".item__media img", scope).forEach(fadeIn);
+    if (calm() || !("IntersectionObserver" in window)) return;
+    const edge = window.innerHeight * 0.94;
+    const waiting = all("[data-reveal]", scope).filter((el) => el.getBoundingClientRect().top > edge);
+    waiting.forEach((el) => el.classList.add("is-waiting"));
+    observer = new IntersectionObserver((entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting || entry.boundingClientRect.top < 0)
+        .forEach((entry, i) => show(entry.target, i * 0.09));
+    }, { rootMargin: "0px 0px -6% 0px" });
+    waiting.forEach((el) => observer.observe(el));
+  }
+
+  function show(el, delay) {
+    el.style.setProperty("--d", delay.toFixed(2) + "s");
+    el.classList.remove("is-waiting");
+    if (observer) observer.unobserve(el);
+  }
+
+  function fadeIn(img) {
+    if (img.complete) return;
+    const done = () => img.classList.remove("is-loading");
+    img.classList.add("is-loading");
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  }
+
+  // ---------------------------------------------------------------- viewer
+  const viewer = makeViewer();
+
+  // A picture opens over the page: it grows out of its place in the gallery
+  // and goes back there. Arrows, keys or a swipe move on; a click, a double
+  // tap, a pinch or the wheel with Ctrl zooms in, as far as the picture has
+  // detail to show, and dragging moves it about. A drag downwards, Escape, a
+  // click beside the picture or the Back button closes it.
+  function makeViewer() {
+    const GAP = 32;         // px between two neighbours while they slide
+    const LIGHT = 48;       // px of white around a logo or plot
+    const EASE = "cubic-bezier(.2, .7, .1, 1)";
+    let el = null;          // built on first use
+    let shade = null;
+    let stage = null;
+    let track = null;
+    let caption = null;
+    let count = null;
+    let slides = [];        // left, middle, right
+    let items = [];         // the pictures of the page
+    let index = 0;
+    let isOpen = false;
+    let turn = 0;           // counts opening and closing, so a late timer knows it is late
+    let sliding = null;     // the running slide, and what it moves on by
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let ownStep = false;    // the history holds a step for the open viewer
+    let goingBack = false;  // it is being taken out again: that is no page change
+
+    // Gestures: the fingers down, what they are doing, where it began.
+    const fingers = new Map();
+    let doing = "";         // swipe | pull | pan | pinch | none
+    let from = null;
+    let pinch = null;
+    let lastTap = { t: -1000, x: 0, y: 0 };
+
+    const wrap = (i) => ((i % items.length) + items.length) % items.length;
+    const middle = () => slides[1];
+
+    function collect(scope) {
+      items = all("a.item__media", scope).map((link) => {
+        const img = link.querySelector("img");
+        const figure = link.closest("figure") || link;
+        const words = figure.querySelector("figcaption");
+        return {
+          link: link,
+          img: img,
+          w: Number(img.getAttribute("width")) || 1600,
+          h: Number(img.getAttribute("height")) || 1200,
+          light: figure.classList.contains("is-light"),
+          words: words ? words.innerHTML : "",
+          text: words ? words.textContent : link.getAttribute("data-caption") || ""
+        };
       });
-    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
-    targets.forEach(function (el) { observer.observe(el); });
-  }
-
-  // ------------------------------------------------------------ projects
-  var data = window.PORTFOLIO_PROJECTS || {};
-  var order = window.PORTFOLIO_PROJECT_ORDER || Object.keys(data);
-
-  function figure(src, caption, w, h, eager) {
-    var size = w && h ? ' width="' + w + '" height="' + h + '"' : "";
-    return '<figure class="item" data-reveal data-lightbox data-caption="' + escapeHtml(caption) + '">' +
-      '<div class="item__media"><img src="' + escapeHtml(src) + '"' + size + ' alt="' + escapeHtml(caption) +
-      '" loading="' + (eager ? "eager" : "lazy") + '" decoding="async"></div>' +
-      '<figcaption class="label">' + escapeHtml(caption) + '</figcaption></figure>';
-  }
-
-  function renderProjectList(scope) {
-    var grid = scope.querySelector("[data-project-list]");
-    if (!grid) return;
-    grid.innerHTML = order.filter(function (key) { return data[key]; }).map(function (key, index) {
-      var p = data[key];
-      var cover = p.cover || p.images[0][0];
-      return '<a class="item item--project" data-reveal href="project.html?p=' + encodeURIComponent(key) + '">' +
-        '<div class="item__media"><img src="' + escapeHtml(cover) + '" alt="" loading="' + (index < 2 ? "eager" : "lazy") + '" decoding="async"></div>' +
-        '<h2>' + escapeHtml(p.title) + '<span class="item__arrow" aria-hidden="true">↗</span></h2>' +
-        '<p>' + escapeHtml(p.short || [].concat(p.line)[0]) + '</p></a>';
-    }).join("");
-  }
-
-  function renderProject(scope) {
-    var holder = scope.querySelector("[data-project]");
-    if (!holder) return;
-    var keys = order.filter(function (key) { return data[key]; });
-    var key = new URLSearchParams(window.location.search).get("p");
-    var index = keys.indexOf(key);
-    if (index < 0) {
-      holder.innerHTML = '<header class="page-head"><div class="page-head__meta label"><a href="projects.html">← Projects</a></div>' +
-        '<h1 class="shine">Project not found</h1><p>This project does not exist or has moved.</p></header>';
-      return;
     }
-    var p = data[key];
-    doc.title = p.title + " — Etienne Kainz";
-    var docs = (p.docs || []).map(function (d) {
-      return '<a href="' + escapeHtml(d[0]) + '" target="_blank" rel="noopener"><span>PDF</span>' + escapeHtml(d[1]) + ' ↗</a>';
-    }).join("");
-    holder.innerHTML =
-      '<header class="page-head">' +
-        '<div class="page-head__meta label"><a href="projects.html">← Projects</a></div>' +
-        '<h1 class="shine">' + escapeHtml(p.title) + '</h1>' +
-        '<div class="page-head__text">' + [].concat(p.line).map(function (text) { return '<p>' + escapeHtml(text) + '</p>'; }).join("") + '</div>' +
-        (docs ? '<div class="page-head__docs label">' + docs + '</div>' : "") +
-      '</header>' +
-      '<div class="gallery gallery--drawings">' +
-        p.images.map(function (img, i) { return figure(img[0], img[1], img[2], img[3], i < 2); }).join("") +
-      '</div>' +
-      '<div class="page-end"><a class="menu-toggle" href="projects.html">All projects</a></div>';
-  }
 
-  // ------------------------------------------------------------ lightbox
-  var box = doc.getElementById("lightbox");
-  var boxImg = box && box.querySelector("img");
-  var boxCaption = box && box.querySelector("[data-lightbox-caption]");
-  var boxCount = box && box.querySelector("[data-lightbox-count]");
-  var boxItems = [];
-  var boxIndex = 0;
-  var boxReturn = null;
+    function build() {
+      el = doc.createElement("div");
+      el.className = "viewer";
+      el.tabIndex = -1;
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-modal", "true");
+      el.setAttribute("aria-label", "Picture viewer");
+      el.innerHTML =
+        '<div class="viewer__shade"></div>' +
+        '<div class="viewer__stage"><div class="viewer__track">' +
+          '<div class="viewer__slide"></div><div class="viewer__slide"></div><div class="viewer__slide"></div>' +
+        '</div></div>' +
+        '<div class="viewer__bar caption"><p class="viewer__caption" aria-live="polite"></p><p class="viewer__count"></p></div>' +
+        '<button class="viewer__nav viewer__nav--prev" type="button" aria-label="Previous picture">←</button>' +
+        '<button class="viewer__nav viewer__nav--next" type="button" aria-label="Next picture">→</button>' +
+        '<button class="viewer__close menu-toggle" type="button"><span>Close</span></button>';
+      shade = el.querySelector(".viewer__shade");
+      stage = el.querySelector(".viewer__stage");
+      track = el.querySelector(".viewer__track");
+      caption = el.querySelector(".viewer__caption");
+      count = el.querySelector(".viewer__count");
+      slides = all(".viewer__slide", el).map((node) => ({ el: node, item: null, img: null, w: 0, h: 0, most: 1 }));
+      el.querySelector(".viewer__nav--prev").addEventListener("click", () => go(-1));
+      el.querySelector(".viewer__nav--next").addEventListener("click", () => go(1));
+      el.querySelector(".viewer__close").addEventListener("click", () => close());
+      stage.addEventListener("pointerdown", down);
+      stage.addEventListener("pointermove", move);
+      stage.addEventListener("pointerup", up);
+      stage.addEventListener("pointercancel", up);
+      stage.addEventListener("wheel", wheel, { passive: false });
+      // Safari reports a trackpad pinch as a gesture of its own.
+      let base = 1;
+      stage.addEventListener("gesturestart", (event) => { event.preventDefault(); base = zoom; });
+      stage.addEventListener("gesturechange", (event) => {
+        event.preventDefault();
+        if (!fingers.size) zoomAt(event.clientX, event.clientY, base * event.scale);
+      });
+      window.addEventListener("resize", () => {
+        if (!isOpen) return;
+        land();
+        unzoom(false);
+        line();
+        slides.forEach(fit);
+      });
+      body.appendChild(el);
+    }
 
-  function collectLightbox(scope) {
-    boxItems = qsa("[data-lightbox]", scope);
-    boxItems.forEach(function (item, index) {
-      item.setAttribute("tabindex", "0");
-      item.setAttribute("role", "button");
-      item.addEventListener("click", function () { openBox(index); });
-      item.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openBox(index);
+    // The three slides side by side, a window's width apart.
+    function line() {
+      const pitch = el.clientWidth + GAP;
+      slides.forEach((slide, i) => {
+        slide.el.style.transform = i === 1 ? "" : "translate3d(" + (i - 1) * pitch + "px, 0, 0)";
+      });
+    }
+
+    // A slide's picture as large as its room allows, never larger than it is.
+    function fit(slide) {
+      if (!slide.item) return;
+      const pad = slide.item.light ? LIGHT : 0;
+      const w = slide.item.w + 2 * pad;
+      const h = slide.item.h + 2 * pad;
+      const r = Math.min(slide.el.clientWidth / w, slide.el.clientHeight / h, 1);
+      slide.w = w * r;
+      slide.h = h * r;
+      // As far as the picture has detail; two fingers always get to twice.
+      slide.most = Math.max(1, 1 / r);
+      slide.img.style.width = slide.w.toFixed(2) + "px";
+      slide.img.style.height = slide.h.toFixed(2) + "px";
+      slide.img.style.padding = (pad * r).toFixed(2) + "px";
+      slide.img.classList.toggle("can-zoom", slide.most > 1.2);
+    }
+
+    // Put a picture on a slide. The one from the gallery, which is there
+    // already, stands in until the full one has loaded over it.
+    function fill(slide, i) {
+      const item = items[wrap(i)];
+      if (slide.item !== item) {
+        const img = new Image();
+        const thumb = item.img;
+        img.decoding = "async";
+        img.draggable = false;
+        if (item.light) img.className = "is-light";
+        if (thumb.complete && thumb.naturalWidth) {
+          img.style.backgroundImage = 'url("' + (thumb.currentSrc || thumb.src) + '")';
         }
+        slide.item = item;
+        slide.img = img;
+        slide.el.textContent = "";
+        slide.el.appendChild(img);
+      }
+      fit(slide);
+    }
+
+    function load(slide, then) {
+      const img = slide.img;
+      if (img.src) {
+        if (then && img.complete) then();
+        else if (then) img.addEventListener("load", then, { once: true });
+        return;
+      }
+      img.addEventListener("load", () => {
+        img.style.backgroundImage = "";
+        if (then) then();
+      }, { once: true });
+      img.alt = slide.item.img.alt;
+      img.src = slide.item.link.href;
+    }
+
+    // The current picture first, its neighbours once it is there.
+    function loadAll() {
+      const now = turn;
+      const current = middle();
+      load(current, () => {
+        if (now !== turn || current !== middle() || items.length < 2) return;
+        load(slides[0]);
+        load(slides[2]);
       });
-    });
-  }
-
-  function showBox(index) {
-    if (!boxItems.length) return;
-    boxIndex = (index + boxItems.length) % boxItems.length;
-    var item = boxItems[boxIndex];
-    var img = item.querySelector("img");
-    boxImg.src = img.currentSrc || img.src;
-    boxImg.alt = img.alt || "";
-    boxImg.classList.toggle("is-light", item.classList.contains("is-light"));
-    if (boxCaption) boxCaption.textContent = item.getAttribute("data-caption") || img.alt || "";
-    if (boxCount) boxCount.textContent = pad(boxIndex + 1) + " / " + pad(boxItems.length);
-  }
-
-  function openBox(index) {
-    if (!box) return;
-    boxReturn = doc.activeElement;
-    showBox(index);
-    body.classList.add("lightbox-open");
-    box.setAttribute("aria-hidden", "false");
-    var close = box.querySelector("[data-lightbox-close]");
-    if (close) close.focus({ preventScroll: true });
-  }
-
-  function closeBox() {
-    if (!box || !body.classList.contains("lightbox-open")) return;
-    body.classList.remove("lightbox-open");
-    box.setAttribute("aria-hidden", "true");
-    if (boxReturn && boxReturn.focus) boxReturn.focus({ preventScroll: true });
-  }
-
-  if (box) {
-    box.querySelector("[data-lightbox-close]").addEventListener("click", closeBox);
-    box.querySelector("[data-lightbox-prev]").addEventListener("click", function () { showBox(boxIndex - 1); });
-    box.querySelector("[data-lightbox-next]").addEventListener("click", function () { showBox(boxIndex + 1); });
-    box.addEventListener("click", function (event) {
-      if (event.target === box) closeBox();
-    });
-    var touchX = null;
-    box.addEventListener("touchstart", function (event) { touchX = event.touches[0].clientX; }, { passive: true });
-    box.addEventListener("touchend", function (event) {
-      if (touchX === null) return;
-      var dx = event.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 50) showBox(boxIndex + (dx < 0 ? 1 : -1));
-      touchX = null;
-    }, { passive: true });
-  }
-
-  doc.addEventListener("keydown", function (event) {
-    if (body.classList.contains("lightbox-open")) {
-      if (event.key === "Escape") closeBox();
-      else if (event.key === "ArrowRight") showBox(boxIndex + 1);
-      else if (event.key === "ArrowLeft") showBox(boxIndex - 1);
-      return;
     }
-    if (event.key === "Escape" && body.classList.contains("menu-open")) {
-      setMenu(false);
-      if (menuToggle) menuToggle.focus();
-    }
-  });
 
-  // ---------------------------------------------------------------- deck
+    function fillAll() {
+      fill(slides[1], index);
+      if (items.length > 1) {
+        fill(slides[0], index - 1);
+        fill(slides[2], index + 1);
+      }
+      loadAll();
+    }
+
+    function label() {
+      const item = items[index];
+      if (item.words) caption.innerHTML = item.words;
+      else caption.textContent = item.text;
+      count.textContent = String(index + 1).padStart(2, "0") + " / " + String(items.length).padStart(2, "0");
+    }
+
+    // ---------------------------------------------------- opening and closing
+    function animate(node, frames, ms) {
+      if (calm() || !node.animate) return null;
+      return node.animate(frames, { duration: ms, easing: EASE, fill: "both" });
+    }
+
+    // The picture in its place in the gallery, as a transform of the picture in
+    // the viewer; a frame that crops it is matched with a clip.
+    function place() {
+      const a = items[index].link.getBoundingClientRect();
+      if (!a.width || a.bottom < 0 || a.top > window.innerHeight) return null;
+      const slide = middle();
+      const b = slide.el.getBoundingClientRect();
+      const s = Math.max(a.width / slide.w, a.height / slide.h);
+      const x = a.left + a.width / 2 - (b.left + b.width / 2);
+      const y = a.top + a.height / 2 - (b.top + b.height / 2);
+      const cutX = Math.max(0, (slide.w - a.width / s) / 2);
+      const cutY = Math.max(0, (slide.h - a.height / s) / 2);
+      return {
+        transform: "translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ")",
+        clipPath: "inset(" + cutY.toFixed(1) + "px " + cutX.toFixed(1) + "px)"
+      };
+    }
+
+    const FULL = { transform: "translate(0px, 0px) scale(1)", clipPath: "inset(0px 0px)" };
+
+    // Everything behind the viewer is out of reach while it is open.
+    function hold(on) {
+      Array.from(body.children).forEach((node) => {
+        if (node !== el && node !== status) node.inert = on;
+      });
+      root.classList.toggle("is-locked", on);
+    }
+
+    function open(i) {
+      if (isOpen || !items[i]) return;
+      if (goingBack) {
+        // The step of the last one is still being taken out of the history.
+        setTimeout(() => { goingBack = false; open(i); }, 120);
+        return;
+      }
+      if (!el) build();
+      isOpen = true;
+      const now = ++turn;
+      index = i;
+      deck.close();
+      el.classList.toggle("is-single", items.length < 2);
+      el.classList.add("is-open");
+      shade.style.opacity = shade.style.transition = "";
+      line();
+      fillAll();
+      label();
+      unzoom(false);
+      hold(true);
+      el.focus({ preventScroll: true });
+      window.requestAnimationFrame(() => { if (now === turn) el.classList.add("is-shown"); });
+      const start = place();
+      const run = start && animate(middle().img, [start, FULL], 480);
+      if (run) run.onfinish = () => run.cancel();
+      // The sky rests once it is covered.
+      setTimeout(() => { if (now === turn) field().rest(true); }, 520);
+      // The viewer is a step in the history, so a phone's Back closes it.
+      window.history.pushState({ step: step, viewer: true }, "");
+      ownStep = true;
+    }
+
+    // `popped`: Back has closed it, so its step is gone already.
+    // `atOnce`: the page changes, no time to go back into place.
+    function close(popped, atOnce) {
+      if (!isOpen) return;
+      isOpen = false;
+      const now = ++turn;
+      const item = items[index];
+      const slide = middle();
+      land();
+      field().rest(false);
+      if (ownStep && !popped) {
+        goingBack = true;
+        window.history.back();
+      }
+      ownStep = false;
+      hold(false);
+      fingers.clear();
+      doing = "";
+      if (atOnce) { hide(); return; }
+      // Back to the picture that was looked at last, wherever that is.
+      if (item.link.isConnected) {
+        const at = item.link.getBoundingClientRect();
+        if (at.bottom < 0 || at.top > window.innerHeight) item.link.scrollIntoView({ block: "center" });
+        const waiting = item.link.closest(".is-waiting");
+        if (waiting) show(waiting, 0);
+        item.link.focus({ preventScroll: true });
+      }
+      // From where it is now: it may be zoomed, pulled down or still opening.
+      const goal = place();
+      const look = window.getComputedStyle(slide.img);
+      const here = {
+        transform: look.transform === "none" ? FULL.transform : look.transform,
+        clipPath: look.clipPath === "none" ? FULL.clipPath : look.clipPath
+      };
+      el.classList.remove("is-shown", "is-zoomed");
+      shade.style.opacity = shade.style.transition = "";
+      const run = goal && animate(slide.img, [here, goal], 360);
+      if (!run) el.classList.add("is-fading");
+      setTimeout(() => { if (now === turn) hide(); }, calm() ? 0 : 380);
+    }
+
+    function hide() {
+      el.classList.remove("is-open", "is-shown", "is-zoomed", "is-fading");
+      slides.forEach((slide) => {
+        slide.item = null;
+        slide.img = null;
+        slide.el.textContent = "";
+      });
+    }
+
+    // -------------------------------------------------------------- moving on
+    function shift(x) {
+      track.style.transform = x ? "translate3d(" + x + "px, 0, 0)" : "";
+    }
+
+    function go(by, at) {
+      if (!isOpen || items.length < 2) return;
+      land();
+      unzoom(false);
+      index = wrap(index + by);
+      label();
+      const goal = -by * (el.clientWidth + GAP);
+      const run = animate(track, [
+        { transform: "translate3d(" + (at || 0) + "px, 0, 0)" },
+        { transform: "translate3d(" + goal + "px, 0, 0)" }
+      ], 380);
+      sliding = { by: by, run: run };
+      if (run) run.onfinish = land;
+      else land();
+    }
+
+    // End a slide, now if it is still running: the slides change places so that
+    // the picture that came in is the middle one, and the far one is refilled.
+    function land() {
+      if (!sliding) return;
+      const by = sliding.by;
+      const run = sliding.run;
+      sliding = null;
+      if (by > 0) slides.push(slides.shift());
+      else if (by < 0) slides.unshift(slides.pop());
+      line();
+      shift(0);
+      if (run) {
+        run.onfinish = null;
+        run.cancel();
+      }
+      if (by) fillAll();
+    }
+
+    function springBack(x) {
+      const run = animate(track, [
+        { transform: "translate3d(" + x + "px, 0, 0)" },
+        { transform: "translate3d(0px, 0, 0)" }
+      ], 300);
+      shift(0);
+      sliding = { by: 0, run: run };
+      if (run) run.onfinish = land;
+      else land();
+    }
+
+    // ---------------------------------------------------------------- zooming
+    function apply(ease) {
+      const img = middle().img;
+      if (!img) return;
+      img.classList.toggle("is-easing", Boolean(ease));
+      img.style.transform = zoom === 1 && !panX && !panY ? "" :
+        "translate(" + panX.toFixed(1) + "px, " + panY.toFixed(1) + "px) scale(" + zoom.toFixed(4) + ")";
+      el.classList.toggle("is-zoomed", zoom > 1.01);
+    }
+
+    function unzoom(ease) {
+      zoom = 1;
+      panX = panY = 0;
+      if (middle()) apply(ease);
+    }
+
+    // The centre of the current slide's room, which zooming works from.
+    function centre() {
+      const b = middle().el.getBoundingClientRect();
+      return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+    }
+
+    // A zoomed picture never leaves a gap between its edge and the window's.
+    function bound() {
+      const c = centre();
+      const w = middle().w * zoom / 2;
+      const h = middle().h * zoom / 2;
+      const vw = el.clientWidth;
+      const vh = el.clientHeight;
+      panX = 2 * w > vw ? clamp(panX, vw - c.x - w, w - c.x) : 0;
+      panY = 2 * h > vh ? clamp(panY, vh - c.y - h, h - c.y) : clamp(0, h - c.y, vh - h - c.y);
+    }
+
+    // Zoom to a scale, the point of the picture under (x, y) staying there.
+    function zoomAt(x, y, to, ease) {
+      const c = centre();
+      const next = clamp(to, 1, middle().most);
+      panX = x - c.x - (x - c.x - panX) * next / zoom;
+      panY = y - c.y - (y - c.y - panY) * next / zoom;
+      zoom = next;
+      if (zoom === 1) panX = panY = 0;
+      else bound();
+      apply(ease);
+    }
+
+    function toggleZoom(x, y) {
+      if (zoom > 1.01) unzoom(true);
+      else if (middle().most > 1.2) zoomAt(x, y, Math.min(middle().most, 3), true);
+    }
+
+    function wheel(event) {
+      event.preventDefault();
+      const px = event.deltaMode === 1 ? 16 : 1;
+      if (event.ctrlKey || event.metaKey) {
+        zoomAt(event.clientX, event.clientY, zoom * Math.exp(-clamp(event.deltaY * px, -40, 40) * 0.012));
+      } else if (zoom > 1) {
+        panX -= event.deltaX * px;
+        panY -= event.deltaY * px;
+        bound();
+        apply();
+      }
+    }
+
+    // ---------------------------------------------------------------- fingers
+    function begin(point, event) {
+      from = {
+        x: point.x, y: point.y, panX: panX, panY: panY, t: event.timeStamp,
+        type: event.pointerType, onPicture: event.target === middle().img
+      };
+      doing = "";
+    }
+
+    function down(event) {
+      if (event.button || !isOpen) return;
+      land();
+      if (stage.setPointerCapture) stage.setPointerCapture(event.pointerId);
+      const point = { x: event.clientX, y: event.clientY };
+      fingers.set(event.pointerId, point);
+      if (fingers.size === 1) begin(point, event);
+      else if (fingers.size === 2) startPinch();
+    }
+
+    function startPinch() {
+      const [a, b] = Array.from(fingers.values());
+      if (doing === "swipe") shift(0);
+      if (doing === "pull") shade.style.opacity = "";
+      if (doing !== "pan" && zoom === 1) panX = panY = 0;
+      doing = "pinch";
+      pinch = {
+        d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+        zoom: zoom, panX: panX, panY: panY
+      };
+    }
+
+    function movePinch() {
+      const [a, b] = Array.from(fingers.values());
+      const c = centre();
+      const next = clamp(pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, 0.8, Math.max(2, middle().most));
+      // What was between the fingers stays between them, wherever they go.
+      panX = (a.x + b.x) / 2 - c.x - (pinch.x - c.x - pinch.panX) * next / pinch.zoom;
+      panY = (a.y + b.y) / 2 - c.y - (pinch.y - c.y - pinch.panY) * next / pinch.zoom;
+      zoom = next;
+      if (zoom > 1) bound();
+      apply();
+    }
+
+    function move(event) {
+      const point = fingers.get(event.pointerId);
+      if (!point) return;
+      point.x = event.clientX;
+      point.y = event.clientY;
+      if (doing === "pinch") {
+        if (fingers.size > 1) movePinch();
+        return;
+      }
+      const dx = point.x - from.x;
+      const dy = point.y - from.y;
+      if (!doing) {
+        if (Math.hypot(dx, dy) < 8) return;
+        if (zoom > 1) doing = "pan";
+        else if (from.type === "mouse") doing = "none";
+        else if (Math.abs(dx) > Math.abs(dy)) doing = items.length > 1 ? "swipe" : "none";
+        else doing = dy > 0 ? "pull" : "none";
+      }
+      if (doing === "pan") {
+        panX = from.panX + dx;
+        panY = from.panY + dy;
+        bound();
+        apply();
+      } else if (doing === "swipe") {
+        shift(dx);
+      } else if (doing === "pull") {
+        panX = dx * 0.4;
+        panY = Math.max(0, dy);
+        zoom = 1 - Math.min(0.12, panY / 3000);
+        apply();
+        shade.style.transition = "none";
+        shade.style.opacity = (1 - Math.min(0.6, panY / 600)).toFixed(3);
+      }
+    }
+
+    function up(event) {
+      const point = fingers.get(event.pointerId);
+      if (!point) return;
+      fingers.delete(event.pointerId);
+      if (doing === "pinch") {
+        if (zoom < 1.05) unzoom(true);
+        const rest = Array.from(fingers.values())[0];
+        // One finger still down carries on moving the picture.
+        if (rest) {
+          begin(rest, event);
+          doing = zoom > 1 ? "pan" : "none";
+        } else doing = "";
+        return;
+      }
+      if (fingers.size) return;
+      const lost = event.type === "pointercancel";
+      const ms = Math.max(1, event.timeStamp - from.t);
+      const dx = point.x - from.x;
+      const dy = point.y - from.y;
+      const was = doing;
+      doing = "";
+      if (was === "swipe") {
+        const far = Math.abs(dx) > el.clientWidth * 0.22 || (Math.abs(dx) > 24 && Math.abs(dx) / ms > 0.4);
+        if (far && !lost) go(dx < 0 ? 1 : -1, dx);
+        else springBack(dx);
+      } else if (was === "pull") {
+        shade.style.transition = "";
+        if (!lost && (dy > 120 || (dy > 30 && dy / ms > 0.5))) close();
+        else {
+          shade.style.opacity = "";
+          unzoom(true);
+        }
+      } else if (!was && !lost) tap(event);
+    }
+
+    function tap(event) {
+      const x = event.clientX;
+      const y = event.clientY;
+      if (from.type === "mouse") {
+        if (from.onPicture) toggleZoom(x, y);
+        else close();
+        return;
+      }
+      const again = event.timeStamp - lastTap.t < 320 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40;
+      lastTap = { t: again ? -1000 : event.timeStamp, x: x, y: y };
+      if (again) toggleZoom(x, y);
+      else if (!from.onPicture) close();
+    }
+
+    // True: the key was for the viewer.
+    function key(event) {
+      if (!isOpen) return false;
+      if (event.metaKey || event.ctrlKey || event.altKey) return true;
+      const c = centre();
+      if (event.key === "Escape") {
+        if (zoom > 1.01) unzoom(true);
+        else close();
+      } else if (event.key === "ArrowRight") go(1);
+      else if (event.key === "ArrowLeft") go(-1);
+      else if (event.key === "+" || event.key === "=") zoomAt(c.x, c.y, zoom * 1.5, true);
+      else if (event.key === "-") zoomAt(c.x, c.y, zoom / 1.5, true);
+      else if (event.key === "0") unzoom(true);
+      return true;
+    }
+
+    return {
+      collect: collect,
+      key: key,
+      close: close,
+      openLink: (link) => open(items.findIndex((item) => item.link === link)),
+      // A step in the history that was the viewer's: true if it was.
+      popped: () => {
+        if (goingBack) {
+          goingBack = false;
+          return true;
+        }
+        if (!isOpen) return false;
+        close(true);
+        return true;
+      }
+    };
+  }
+
+  // ------------------------------------------------------------------ deck
   // Home: pointing at a category deals a hand of its pictures out of the
   // label. One hand is re-dealt between categories, so running down the list
   // shuffles the same cards instead of swapping them out. Every card is a
@@ -236,61 +703,58 @@
   // opens out. A category opens in two steps: the first click (or tap) holds
   // its hand on screen, the second click on the label, a card or the hint
   // under the pile opens the page. A click elsewhere or Escape lets go.
-  var DECK_SIZE = 6; // tools/thumbs.py writes this many cards per category
-  var DECK_VERSION = 5; // bump after rebuilding the cards, so no cached old ones show
+  const DECK_SIZE = 6; // tools/thumbs.py writes this many cards per category
+  const DECK_VERSION = "41880704"; // filled in by tools/pages.py, so no old cards show from a cache
   // The pile around its centre, in card widths and heights, and each card's
   // turn in degrees; later cards lie on top.
-  var DECK_SLOTS = [
+  const DECK_SLOTS = [
     [-0.66, -0.40, -13], [0.34, -0.52, 6], [0.84, 0.06, 14],
     [-0.36, 0.34, -7], [0.42, 0.46, 9], [-0.04, -0.02, -2]
   ];
-  var DECK_GROW = 1200; // touch: ms a tapped hand takes to open out
-  var deck = reduced ? null : makeDeck();
+  // How a hand opens out: from `spread` by `more`, growing by `grow`, in ms. A
+  // tapped one does so faster and wider: there is no pointer to lean after.
+  const DECK_OPEN = {
+    mouse: { spread: 0.94, more: 0.14, grow: 0.05, ms: 2600 },
+    touch: { spread: 0.94, more: 0.34, grow: 0.16, ms: 1200 }
+  };
+  const deck = calm() ? { intercept: () => false, launch() {}, close() {}, warm() {} } : makeDeck();
 
   function makeDeck() {
-    var layer = null;
-    var hint = null;
-    var cards = [];
-    var size = { w: 0, h: 0 };
-    var mode = "idle"; // idle | open | launch
-    var touch = false;
-    var held = false;
-    var current = null;
-    var openedAt = 0;
-    var anchor = { x: 0, y: 0 };
-    var stage = { x: 0, y: 0 };
-    var pointer = { x: 0, y: 0, on: false };
-    var running = false;
-    var last = 0;
-    var hideTimer = 0;
-    var launchTimer = 0;
-    var pressType = "";
-    var loaded = {};
+    let layer = null;
+    let hint = null;
+    const cards = [];
+    const size = { w: 0, h: 0 };
+    let mode = "idle"; // idle | open | launch
+    let touch = false;
+    let held = false;
+    let current = null;
+    let openedAt = 0;
+    const anchor = { x: 0, y: 0 };
+    const stage = { x: 0, y: 0 };
+    const pointer = { x: 0, y: 0, on: false };
+    let running = false;
+    let last = 0;
+    let hideTimer = 0;
+    let launchTimer = 0;
+    let pressType = "";
+    const loaded = {};
 
-    function clamp(v, lo, hi) {
-      return Math.max(lo, Math.min(hi, v));
-    }
-
-    function navLink(target) {
-      return target && target.closest ? target.closest(".home__nav a[data-preview]") : null;
-    }
+    const navLink = (target) => closest(target, ".home__nav a[data-preview]");
 
     // The home page is fading out or gone. A pointer still drifting over its
     // labels then must not deal a fresh hand: nothing would ever take it back.
-    function away() {
-      return body.classList.contains("is-leaving") || body.getAttribute("data-page") !== "home";
-    }
+    const away = () => body.classList.contains("is-leaving") || body.getAttribute("data-page") !== "home";
 
     function sources(key) {
-      var list = [];
-      for (var i = 1; i <= DECK_SIZE; i++) list.push("assets/thumbs/" + key + "-" + i + ".webp?v=" + DECK_VERSION);
+      const list = [];
+      for (let i = 1; i <= DECK_SIZE; i += 1) list.push("assets/thumbs/" + key + "-" + i + ".webp?v=" + DECK_VERSION);
       return list;
     }
 
     function preload(key) {
       if (!key || loaded[key]) return;
-      loaded[key] = sources(key).map(function (src) {
-        var img = new Image();
+      loaded[key] = sources(key).map((src) => {
+        const img = new Image();
         img.decoding = "async";
         img.src = src;
         return img;
@@ -302,12 +766,12 @@
       layer = doc.createElement("div");
       layer.className = "deck";
       layer.setAttribute("aria-hidden", "true");
-      for (var i = 0; i < DECK_SIZE; i++) {
-        var el = doc.createElement("div");
+      for (let i = 0; i < DECK_SIZE; i += 1) {
+        const el = doc.createElement("div");
         el.className = "deck__card";
         el.innerHTML = '<img alt=""><img alt="">';
         layer.appendChild(el);
-        var card = {
+        const card = {
           el: el, imgs: el.querySelectorAll("img"), front: 0, src: "", hot: false,
           x: 0, y: 0, r: 0, s: 0.3, o: 0, vx: 0, vy: 0, vr: 0, vs: 0, vo: 0,
           k: 240 - i * 16, phase: i * 1.7, wake: 0
@@ -315,8 +779,8 @@
         cards.push(card);
         el.addEventListener("click", openHeld);
         // A held hand: the card under the pointer lifts out of the pile.
-        el.addEventListener("pointerenter", lift.bind(null, card, true));
-        el.addEventListener("pointerleave", lift.bind(null, card, false));
+        el.addEventListener("pointerenter", (event) => lift(card, true, event));
+        el.addEventListener("pointerleave", (event) => lift(card, false, event));
       }
       hint = doc.createElement("div");
       hint.className = "deck__hint label";
@@ -341,11 +805,11 @@
     function setSource(card, src) {
       if (card.src === src) return;
       card.src = src;
-      var next = card.imgs[1 - card.front];
-      var prev = card.imgs[card.front];
+      const next = card.imgs[1 - card.front];
+      const prev = card.imgs[card.front];
       card.front = 1 - card.front;
       next.src = src;
-      var swap = function () {
+      const swap = () => {
         if (card.src !== src) return;
         next.classList.add("is-on");
         prev.classList.remove("is-on");
@@ -354,57 +818,101 @@
       else swap();
     }
 
+    // How far a hand opened out reaches from its centre, in card widths.
+    function outline(kind) {
+      const spread = kind.spread + kind.more;
+      const box = { l: 0, r: 0, t: 0, b: 0 };
+      DECK_SLOTS.forEach((slot) => {
+        const a = Math.abs(slot[2]) * Math.PI / 180;
+        const w = (1 + kind.grow) * (Math.cos(a) + 0.75 * Math.sin(a)) / 2;
+        const h = (1 + kind.grow) * (Math.sin(a) + 0.75 * Math.cos(a)) / 2;
+        box.l = Math.min(box.l, slot[0] * spread - w);
+        box.r = Math.max(box.r, slot[0] * spread + w);
+        box.t = Math.min(box.t, slot[1] * 0.75 * spread - h);
+        box.b = Math.max(box.b, slot[1] * 0.75 * spread + h);
+      });
+      return box;
+    }
+
     // Where the hand settles: off the list, so a held hand (whose cards take
-    // clicks) never lies over another label. Two columns: the open space
-    // under the list. One column: above the list, over the intro.
+    // clicks) never lies over another label, and as large as the room there
+    // allows. Two columns: the open space under the list, or under everything;
+    // in a low window, over the intro beside the list, and over the title only
+    // if there is no other way. One column: over the intro above the list.
     function place(link) {
-      size.w = cards[0].el.offsetWidth;
+      const rect = link.getBoundingClientRect();
+      const list = link.parentNode.getBoundingClientRect();
+      const main = doc.querySelector("main");
+      const intro = main.querySelector(".home__intro").getBoundingClientRect();
+      const pads = window.getComputedStyle(main);
+      const vw = root.clientWidth;
+      const vh = window.innerHeight;
+      const nth = Array.prototype.indexOf.call(link.parentNode.children, link);
+      const beside = list.left > vw * 0.35;
+      const left = parseFloat(pads.paddingLeft);
+      const right = vw - parseFloat(pads.paddingRight);
+      const top = parseFloat(window.getComputedStyle(root).getPropertyValue("--header")) || 64;
+      const under = 46; // room for the hint below the pile
+      const o = outline(DECK_OPEN[touch ? "touch" : "mouse"]);
+      const want = beside ? clamp(vw * 0.1, 118, 184) : clamp(vw * 0.3, 104, 150);
+      // x and y say where in the room the pile sits: 0 start, 1 end, .5 middle.
+      const floor = vh - 14 - under;
+      const rooms = beside ? [
+        { x0: list.left, x1: right, y0: list.bottom + 28, y1: floor, x: 0, y: 0, step: true },
+        { x0: left, x1: right, y0: Math.max(list.bottom, intro.bottom) + 28, y1: floor, x: 1, y: 0 },
+        { x0: left, x1: list.left - 26, y0: intro.top - 8, y1: floor, x: 1, y: 0.5 },
+        { x0: left, x1: list.left - 26, y0: top + 4, y1: floor, x: 1, y: 0.5 }
+      ] : [
+        { x0: 12, x1: vw - 12, y0: intro.top - 8, y1: list.top - 14, x: 0.5, y: 0.5 },
+        { x0: 12, x1: vw - 12, y0: top + 4, y1: list.top - 14, x: 0.5, y: 0.5 }
+      ];
+      rooms.forEach((room) => {
+        room.w = Math.min(want, (room.x1 - room.x0) / (o.r - o.l), (room.y1 - room.y0) / (o.b - o.t));
+      });
+      const room = rooms.find((r) => r.w >= want * 0.78) || rooms.slice().sort((a, b) => b.w - a.w)[0];
+
+      size.w = Math.max(room.w, 40);
       size.h = size.w * 0.75;
-      var rect = link.getBoundingClientRect();
-      var list = link.parentNode.getBoundingClientRect();
-      var index = Array.prototype.indexOf.call(link.parentNode.children, link);
-      var vw = window.innerWidth;
-      var vh = window.innerHeight;
-      var wide = vw > 760;
-      var pileW = size.w * (touch ? 3.1 : 2.7); // a tapped hand opens out wider
-      var pileH = size.h * (touch ? 2.9 : 2.5);
+      layer.style.setProperty("--card", size.w.toFixed(1) + "px");
       anchor.x = rect.left + Math.min(rect.width * 0.18, 36);
       anchor.y = rect.top + rect.height / 2;
-      if (wide) {
-        stage.x = list.left + pileW / 2 + index * size.w * 0.08;
-        stage.y = list.bottom + pileH / 2 + 34 + index * 8;
-      } else {
-        stage.x = vw / 2;
-        stage.y = list.top - pileH / 2 - 6;
+      // What the pile leaves free of its room, shared out by x and y.
+      const spareX = Math.max(room.x1 - room.x0 - (o.r - o.l) * size.w, 0);
+      const spareY = Math.max(room.y1 - room.y0 - (o.b - o.t) * size.w, 0);
+      stage.x = room.x0 - o.l * size.w + spareX * room.x;
+      stage.y = room.y0 - o.t * size.w + spareY * room.y;
+      if (room.step) { // a little further on per label
+        stage.x += Math.min(nth * size.w * 0.08, spareX);
+        stage.y += Math.min(nth * 8, spareY);
       }
-      stage.x = clamp(stage.x, pileW / 2 + 10, vw - pileW / 2 - 10);
-      stage.y = clamp(stage.y, 76 + pileH / 2, vh - pileH / 2 - 12);
-      // The hint: under the pile in two columns, on its lower edge in one,
-      // where it covers neither the title nor the labels.
-      var hy = wide ? stage.y + size.h * (touch ? 1.4 : 1.2) : stage.y + size.h * 0.95;
-      hint.style.transform = "translate(" + stage.x.toFixed(1) + "px," + hy.toFixed(1) + "px) translate(-50%, -50%)";
+      // The hint: under the pile, or on its lower edge where the labels follow.
+      const half = hint.offsetWidth / 2 + 12;
+      const hx = clamp(stage.x + (o.l + o.r) / 2 * size.w, half, vw - half);
+      const hy = stage.y + o.b * size.w + (beside ? 26 : -4);
+      hint.style.transform = "translate(" + hx.toFixed(1) + "px," + hy.toFixed(1) + "px) translate(-50%, -50%)";
     }
 
     // Each card's goal this frame: x, y, turn, scale, opacity.
     function goal(card, i, now) {
-      var slot = DECK_SLOTS[i];
+      const slot = DECK_SLOTS[i];
       if (mode === "idle" || now < card.wake) {
         return [anchor.x, anchor.y, slot[2] * 0.3, 0.3, 0];
       }
       if (mode === "launch") {
         return [stage.x + slot[0] * size.w * 2.6, stage.y + slot[1] * size.h * 2.6, slot[2] * 2.2, 1.3, 0];
       }
-      var age = Math.min((now - openedAt) / (touch ? DECK_GROW : 2600), 1);
-      var grow = 1 - Math.pow(1 - age, 3);
-      var spread = 0.94 + grow * (touch ? 0.34 : 0.14);
-      var x = stage.x + slot[0] * size.w * spread + Math.sin(now * 0.0011 + card.phase) * 4;
-      var y = stage.y + slot[1] * size.h * spread + Math.cos(now * 0.0009 + card.phase) * 5;
+      const kind = DECK_OPEN[touch ? "touch" : "mouse"];
+      const age = Math.min((now - openedAt) / kind.ms, 1);
+      const out = 1 - Math.pow(1 - age, 3);
+      const spread = kind.spread + out * kind.more;
+      let x = stage.x + slot[0] * size.w * spread + Math.sin(now * 0.0011 + card.phase) * 4;
+      let y = stage.y + slot[1] * size.h * spread + Math.cos(now * 0.0009 + card.phase) * 5;
       if (pointer.on) {
-        var depth = 0.03 + 0.022 * i;
-        x += clamp((pointer.x - stage.x) * depth, -60, 60);
-        y += clamp((pointer.y - stage.y) * depth, -22, 22);
+        const depth = 0.03 + 0.022 * i;
+        x += clamp((pointer.x - stage.x) * depth, -36, 36);
+        y += clamp((pointer.y - stage.y) * depth, -20, 20);
       }
-      var scale = 1 + grow * (touch ? 0.16 : 0.05);
+      let scale = 1 + out * kind.grow;
       if (card.hot) {
         y -= size.h * 0.12;
         scale += 0.12;
@@ -418,22 +926,22 @@
     }
 
     function frame(now) {
-      var dt = Math.min((now - last) / 1000, 1 / 30);
+      const dt = clamp((now - last) / 1000, 0, 1 / 30);
       last = now;
       if (mode === "open" && current && !current.isConnected) close(); // its page was swapped out
-      var settled = mode === "idle";
-      cards.forEach(function (card, i) {
-        var g = goal(card, i, now);
+      let settled = mode === "idle";
+      cards.forEach((card, i) => {
+        const g = goal(card, i, now);
         spring(card, "x", "vx", g[0], card.k, 0.58, dt);
         spring(card, "y", "vy", g[1], card.k, 0.58, dt);
         spring(card, "r", "vr", g[2], card.k * 0.8, 0.5, dt);
         spring(card, "s", "vs", g[3], card.k, 0.55, dt);
         spring(card, "o", "vo", g[4], 260, 1, dt);
         // Lean and tilt into the motion; the glint slides in with the swing.
-        var tiltY = clamp(card.vx * 0.012, -32, 32);
-        var tiltX = clamp(-card.vy * 0.012, -32, 32);
-        var lean = clamp(card.vx * 0.004, -10, 10);
-        var o = clamp(card.o, 0, 1);
+        const tiltY = clamp(card.vx * 0.012, -32, 32);
+        const tiltX = clamp(-card.vy * 0.012, -32, 32);
+        const lean = clamp(card.vx * 0.004, -10, 10);
+        const o = clamp(card.o, 0, 1);
         card.el.style.opacity = o.toFixed(3);
         card.el.style.transform =
           "translate3d(" + (card.x - size.w / 2).toFixed(1) + "px," + (card.y - size.h / 2).toFixed(1) + "px,0)" +
@@ -459,8 +967,8 @@
     }
 
     function setDealt(link) {
-      qsa(".home__nav .is-dealt").forEach(function (a) { a.classList.remove("is-dealt"); });
-      qsa(".home__nav.is-dealing").forEach(function (nav) { nav.classList.remove("is-dealing"); });
+      all(".home__nav .is-dealt").forEach((a) => a.classList.remove("is-dealt"));
+      all(".home__nav.is-dealing").forEach((nav) => nav.classList.remove("is-dealing"));
       if (!link) return;
       link.classList.add("is-dealt");
       link.parentNode.classList.add("is-dealing");
@@ -469,16 +977,16 @@
     function open(link, byTouch) {
       clearTimeout(hideTimer);
       if (link === current && mode === "open") return;
-      var key = link.getAttribute("data-preview");
+      const key = link.getAttribute("data-preview");
       build();
       preload(key);
-      var now = performance.now();
-      var fresh = mode !== "open";
+      const now = performance.now();
+      const fresh = mode !== "open";
       current = link;
       touch = byTouch;
       place(link);
-      var list = sources(key);
-      cards.forEach(function (card, i) {
+      const list = sources(key);
+      cards.forEach((card, i) => {
         if (fresh) {
           // Out of the label: the cards start stacked on it.
           card.x = anchor.x;
@@ -493,7 +1001,7 @@
         }
         // Re-deal: each card hops as its picture changes.
         card.wake = 0;
-        setTimeout(function () {
+        setTimeout(() => {
           if (current !== link || mode !== "open") return;
           setSource(card, list[i]);
           card.vs += 1.6;
@@ -508,8 +1016,7 @@
 
     function unhold() {
       held = false;
-      setDealt(null);
-      cards.forEach(function (card) {
+      cards.forEach((card) => {
         card.hot = false;
         card.el.style.zIndex = "";
       });
@@ -525,6 +1032,7 @@
       touch = false;
       pointer.on = false;
       unhold();
+      setDealt(null);
     }
 
     function closeSoon() {
@@ -535,14 +1043,18 @@
     // First click on a category: deal its hand if it is not already out and
     // keep it there, cards clickable, with the hint showing the way on.
     function hold(link, byTouch, x, y) {
+      build();
+      const words = (byTouch ? "Tap" : "Click") + " again to open";
+      hint.textContent = words + "\u00a0↗";
+      status.textContent = words + " " + link.textContent.trim();
       open(link, byTouch);
+      place(link);
       held = true;
       setDealt(link);
       layer.classList.add("is-held");
-      hint.textContent = (touch ? "Tap" : "Click") + " again to open ↗";
       hint.classList.add("is-on");
-      cards.forEach(function (card, i) {
-        setTimeout(function () {
+      cards.forEach((card, i) => {
+        setTimeout(() => {
           if (current !== link || !held) return;
           card.vs += 1.1;
           card.vy -= 160;
@@ -557,11 +1069,9 @@
       if (mode !== "open") return;
       mode = "launch";
       pointer.on = false;
-      held = false;
-      layer.classList.remove("is-held");
-      hint.classList.remove("is-on");
+      unhold();
       clearTimeout(launchTimer);
-      launchTimer = setTimeout(function () {
+      launchTimer = setTimeout(() => {
         if (mode !== "launch") return;
         mode = "idle";
         current = null;
@@ -573,173 +1083,273 @@
     // true (taken); a second click on the held label returns false, so the
     // router opens the page. Keyboard Enter (detail 0) opens straight away:
     // focus already shows the hand.
-    function intercept(link, url, event) {
-      if (event.detail === 0 || away() || !link.matches(".home__nav a[data-preview]")) return false;
+    function intercept(link, event) {
+      if (event.detail === 0 || away() || !navLink(link)) return false;
       if (held && current === link && mode === "open") return false;
       hold(link, pressType === "touch", event.clientX, event.clientY);
       return true;
     }
 
-    doc.addEventListener("pointerdown", function (event) {
+    doc.addEventListener("pointerdown", (event) => {
       pressType = event.pointerType;
-      var link = navLink(event.target);
+      const link = navLink(event.target);
       if (link) preload(link.getAttribute("data-preview"));
-      else if (held && !(event.target.closest && event.target.closest(".deck"))) close(); // a click elsewhere lets go
+      else if (held && !closest(event.target, ".deck")) close(); // a click elsewhere lets go
     }, true);
 
-    doc.addEventListener("pointerover", function (event) {
+    doc.addEventListener("pointerover", (event) => {
       if (event.pointerType === "touch" || held || away()) return;
-      var link = navLink(event.target);
+      const link = navLink(event.target);
       if (link) open(link, false);
     });
 
-    doc.addEventListener("pointerout", function (event) {
+    doc.addEventListener("pointerout", (event) => {
       if (event.pointerType === "touch" || held || touch || mode !== "open") return;
-      var from = navLink(event.target);
-      if (from && navLink(event.relatedTarget) !== from) closeSoon();
+      const link = navLink(event.target);
+      if (link && navLink(event.relatedTarget) !== link) closeSoon();
     });
 
-    doc.addEventListener("pointermove", function (event) {
+    doc.addEventListener("pointermove", (event) => {
       if (event.pointerType === "touch" || touch || mode !== "open") return;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.on = true;
     }, { passive: true });
 
-    doc.addEventListener("focusin", function (event) {
-      var link = navLink(event.target);
-      if (held || away()) return;
+    doc.addEventListener("focusin", (event) => {
+      const link = navLink(event.target);
+      if (!link || held || away()) return;
       try {
-        if (link && link.matches(":focus-visible")) open(link, false);
+        if (link.matches(":focus-visible")) open(link, false);
       } catch (error) { /* no :focus-visible: skip keyboard previews */ }
     });
 
-    doc.addEventListener("focusout", function (event) {
+    doc.addEventListener("focusout", (event) => {
       if (!touch && navLink(event.target)) closeSoon();
     });
 
-    doc.addEventListener("keydown", function (event) {
+    doc.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && held) close();
     });
 
-    window.addEventListener("resize", function () {
-      if (mode === "open" && current) place(current);
-    });
+    const follow = () => { if (mode === "open" && current && current.isConnected) place(current); };
+    window.addEventListener("resize", follow);
+    window.addEventListener("scroll", follow, { passive: true });
 
     return {
       intercept: intercept,
       launch: launch,
       close: close,
       // Fetch every category's cards ahead of time (mouse users, home page).
-      warm: function () {
-        qsa(".home__nav a[data-preview]").forEach(function (link) { preload(link.getAttribute("data-preview")); });
-      }
+      warm: () => all(".home__nav a[data-preview]").forEach((link) => preload(link.getAttribute("data-preview")))
     };
   }
 
-  // ---------------------------------------------------------------- page
-  function initPage() {
-    var main = doc.querySelector("main");
-    if (!main) return;
-    renderProjectList(main);
-    renderProject(main);
-    collectLightbox(main);
-    reveal(main);
-    markCurrent();
-    field().setScene(body.getAttribute("data-page"));
-    if (deck && body.getAttribute("data-page") === "home" && window.matchMedia("(hover: hover)").matches) {
-      setTimeout(deck.warm, 1200);
-    }
+  // --------------------------------------------------- history and scrolling
+  // Every step in the history remembers how far down its page was, so Back,
+  // Forward and a reload return to the same place.
+  const PLACES = "ek-places";
+  let places = {};
+  try { places = JSON.parse(window.sessionStorage.getItem(PLACES)) || {}; } catch (error) { /* private window */ }
+
+  const newStep = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const address = (url) => url.pathname + url.search;
+
+  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+  let step = (window.history.state && window.history.state.step) || newStep();
+  let shown = address(window.location); // the page on screen, also while the address is already the next one
+  window.history.replaceState({ step: step }, "");
+
+  function keepPlace() {
+    places[step] = Math.round(window.scrollY);
   }
 
-  // -------------------------------------------------------------- router
-  // Internal links swap <main> in place, so the field never restarts; the
-  // change sends a ring through the dust from where the link was clicked.
-  var navToken = 0;
-  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+  window.addEventListener("scroll", () => {
+    if (!body.classList.contains("is-leaving")) keepPlace();
+  }, { passive: true });
+
+  window.addEventListener("pagehide", () => {
+    const steps = Object.keys(places);
+    steps.slice(0, Math.max(0, steps.length - 60)).forEach((key) => delete places[key]);
+    try { window.sessionStorage.setItem(PLACES, JSON.stringify(places)); } catch (error) { /* private window */ }
+  });
+
+  // ------------------------------------------------------------------ page
+  function initPage() {
+    const main = doc.querySelector("main");
+    if (!main) return;
+    const page = body.getAttribute("data-page");
+    all("[data-year]", main).forEach((el) => { el.textContent = String(new Date().getFullYear()); });
+    viewer.collect(main);
+    reveal(main);
+    markCurrent();
+    field().setScene(page);
+    if (page === "home" && window.matchMedia("(hover: hover)").matches) setTimeout(deck.warm, 1200);
+  }
+
+  // ---------------------------------------------------------------- router
+  // Internal links swap <main> in place, so the sky never restarts; the
+  // change sends a ring through it from where the link was clicked. Pages are
+  // fetched as soon as a link is pointed at or touched.
+  let turns = 0;
+  const pages = new Map();
+
+  function fetchPage(url) {
+    const key = address(url);
+    if (!pages.has(key)) {
+      const page = fetch(url.href, { credentials: "same-origin" }).then((response) => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.text();
+      });
+      page.catch(() => pages.delete(key));
+      pages.set(key, page);
+    }
+    return pages.get(key);
+  }
 
   // Visits: GoatCounter (count.js, loaded on every page) counts the page a
   // visitor lands on. Page changes made here never reload, so each one is
-  // counted too, referred by the page it came from as a reload would be.
-  var lastView = window.location.href;
+  // counted too, referred by the page it came from as a reload would be. It
+  // counts the canonical address, so that one has to be up to date.
+  let lastView = window.location.href;
 
   function countView() {
-    var counter = window.goatcounter;
+    const counter = window.goatcounter;
     if (counter && counter.count) counter.count({ referrer: lastView });
     lastView = window.location.href;
   }
 
-  function wait(ms) {
-    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  // What the head says about the page: its address, summary, and whether
+  // search engines may list it.
+  function syncHead(next) {
+    ['link[rel="canonical"]', 'meta[name="description"]', 'meta[name="robots"]'].forEach((selector) => {
+      const mine = doc.head.querySelector(selector);
+      const theirs = next.head.querySelector(selector);
+      if (mine) mine.remove();
+      if (theirs) doc.head.appendChild(doc.importNode(theirs, true));
+    });
   }
 
-  function routable(link, event) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
+  // The address behind a link if it is another page of this site, else null.
+  function internal(link) {
     if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return null;
-    var url = new URL(link.href, window.location.href);
-    if (url.origin !== window.location.origin) return null;
-    if (!/(\.html|\/)$/.test(url.pathname)) return null;
-    if (url.pathname === window.location.pathname && url.search === window.location.search) {
-      return url.hash ? null : url;
-    }
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || !/(\.html|\/)$/.test(url.pathname)) return null;
     return url;
   }
 
   function navigate(url, push, x, y) {
-    var token = ++navToken;
-    if (deck) deck.launch();
-    setMenu(false);
-    closeBox();
+    const mine = ++turns;
+    if (!body.classList.contains("is-leaving")) keepPlace();
+    deck.launch();
+    viewer.close(true, true);
+    setMenu(false, true);
     body.classList.add("is-leaving");
     field().pulse(x, y);
-    Promise.all([
-      fetch(url.href, { credentials: "same-origin" }).then(function (response) {
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        return response.text();
-      }),
-      wait(reduced ? 0 : 380)
-    ]).then(function (results) {
-      if (token !== navToken) return;
-      var next = new DOMParser().parseFromString(results[0], "text/html");
-      var nextMain = next.querySelector("main");
+    Promise.all([fetchPage(url), wait(calm() ? 0 : 380)]).then(([html]) => {
+      if (mine !== turns) return;
+      const next = new DOMParser().parseFromString(html, "text/html");
+      const nextMain = next.querySelector("main");
       if (!nextMain) throw new Error("no main");
-      if (push) window.history.pushState({}, "", url.href);
+      if (push) {
+        step = newStep();
+        window.history.pushState({ step: step }, "", url.href);
+      } else {
+        step = (window.history.state && window.history.state.step) || newStep();
+        window.history.replaceState({ step: step }, "");
+      }
+      shown = address(url);
       doc.title = next.title;
+      syncHead(next);
       body.setAttribute("data-page", next.body.getAttribute("data-page") || "page");
       body.classList.add("is-entering");
       doc.querySelector("main").replaceWith(doc.importNode(nextMain, true));
-      window.scrollTo(0, 0);
+      window.scrollTo(0, push ? 0 : places[step] || 0);
       initPage();
       countView();
       body.classList.remove("is-leaving");
       // One frame in the entering state, then let the transition run.
-      window.requestAnimationFrame(function () {
-        window.requestAnimationFrame(function () { body.classList.remove("is-entering"); });
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => body.classList.remove("is-entering"));
       });
-      var main = doc.querySelector("main");
-      if (main) main.focus({ preventScroll: true });
-    }).catch(function () {
-      window.location.href = url.href;
+      doc.querySelector("main").focus({ preventScroll: true });
+      status.textContent = doc.title;
+    }).catch(() => {
+      if (mine !== turns) return;
+      if (url.href === window.location.href) window.location.reload();
+      else window.location.href = url.href;
     });
   }
 
-  doc.addEventListener("click", function (event) {
-    var link = event.target.closest && event.target.closest("a[href]");
-    if (!link) return;
-    var url = routable(link, event);
-    if (!url) return;
-    event.preventDefault();
-    if (url.href === window.location.href) {
-      setMenu(false);
+  const plain = (event) => !event.defaultPrevented && event.button === 0 &&
+    !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+
+  doc.addEventListener("click", (event) => {
+    if (closest(event.target, "#menuToggle")) {
+      setMenu(!menuOpen());
       return;
     }
-    if (deck && deck.intercept(link, url, event)) return;
+    // The button at the end of a page opens the menu too.
+    if (closest(event.target, "[data-menu-open]")) {
+      setMenu(true);
+      return;
+    }
+    const link = closest(event.target, "a[href]");
+    if (!link || !plain(event)) return;
+    if (link.classList.contains("skip-link")) {
+      event.preventDefault();
+      doc.querySelector("main").focus();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (link.classList.contains("item__media")) {
+      event.preventDefault();
+      viewer.openLink(link);
+      return;
+    }
+    const url = internal(link);
+    if (!url) return;
+    event.preventDefault();
+    if (address(url) === shown && !body.classList.contains("is-leaving")) {
+      // Already here: back to the top of it.
+      setMenu(false);
+      window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+      return;
+    }
+    if (deck.intercept(link, event)) return;
     navigate(url, true, event.clientX || undefined, event.clientY || undefined);
   });
 
-  window.addEventListener("popstate", function () {
-    navigate(new URL(window.location.href), false);
+  ["pointerover", "pointerdown", "focusin"].forEach((type) => {
+    doc.addEventListener(type, (event) => {
+      const link = closest(event.target, "a[href]");
+      const url = link && !link.classList.contains("skip-link") ? internal(link) : null;
+      if (url && address(url) !== shown) fetchPage(url).catch(() => {});
+    }, { passive: true });
   });
 
+  doc.addEventListener("keydown", (event) => {
+    if (viewer.key(event)) return;
+    if (event.key === "Escape" && menuOpen()) setMenu(false);
+  });
+
+  window.addEventListener("popstate", () => {
+    const here = new URL(window.location.href);
+    if (viewer.popped() && address(here) === shown) return;
+    if (address(here) === shown && !body.classList.contains("is-leaving")) {
+      // Another step of the same page, a #fragment for one: only its place.
+      step = (window.history.state && window.history.state.step) || step;
+      return;
+    }
+    navigate(here, false);
+  });
+
+  // Back to a page the browser has kept as it was left: it may have been left
+  // half faded out, on the way to a page that then did not load.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) body.classList.remove("is-leaving", "is-entering");
+  });
+
+  if (places[step] && !window.location.hash) window.scrollTo(0, places[step]);
   initPage();
 })();

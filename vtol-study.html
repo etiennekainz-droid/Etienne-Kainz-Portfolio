@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VTOL Propulsion Trade Study — Etienne Kainz</title>
+  <meta name="description" content="Propulsion trade study by Etienne Kainz for a small VTOL reconnaissance drone: quad-lift with a pusher propeller against tilt-rotor.">
+  <meta name="author" content="Etienne Kainz">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://etiennekainz.com/vtol-study.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Etienne Kainz">
+  <meta property="og:title" content="VTOL Propulsion Trade Study — Etienne Kainz">
+  <meta property="og:description" content="Propulsion trade study by Etienne Kainz for a small VTOL reconnaissance drone: quad-lift with a pusher propeller against tilt-rotor.">
+  <meta property="og:url" content="https://etiennekainz.com/vtol-study.html">
+  <meta property="og:image" content="https://etiennekainz.com/assets/share/vtol-study.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Block diagram of the quad-lift and pusher propulsion architecture">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css?v=007ce4d7">
+  <script src="field.js?v=69342ca6" defer></script>
+  <script src="site.js?v=fe3d58ed" defer></script>
+  <script src="https://gc.zgo.at/count.js" data-goatcounter="https://eckainz.goatcounter.com/count" async></script>
+</head>
+<body data-page="project">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.svg" width="407" height="900" alt=""></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span class="menu-toggle__label">Menu</span></button>
+  </header>
+
+  <div class="menu" id="menu">
+    <nav aria-label="Primary">
+      <a href="./">Index</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="drawings.html">Drawings + Misc</a>
+      <a href="aerial.html">Aerial Photography</a>
+      <a href="certifications.html">Certifications</a>
+    </nav>
+    <footer class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></footer>
+  </div>
+
+  <main class="page" id="main" tabindex="-1">
+    <header class="page-head page-head--project">
+      <p class="page-head__meta label"><a href="projects.html">← Projects</a></p>
+      <h1 class="shine">VTOL Propulsion Trade Study</h1>
+      <div class="page-head__text">
+        <p>A system-level comparison of two propulsion architectures for a small fixed-wing reconnaissance (ISR) drone with vertical take-off: quad-lift with a separate pusher propeller, and tilt-rotor. Hover power is estimated with actuator-disk theory, cruise power from the drag in level flight.</p>
+        <p>Quad-lift needs about 476&nbsp;W in hover against 842&nbsp;W for the tilt-rotor, which in turn cruises on 118&nbsp;W instead of 138&nbsp;W. For the mission defined in the study, quad-lift with a pusher is the better baseline; the tilt-rotor suits missions with long cruise phases.</p>
+        <p>The aircraft in the pictures are reference examples, not the design analysed.</p>
+      </div>
+      <div class="page-head__docs label">
+        <a href="assets/docs/vtol-isr-propulsion.pdf" target="_blank" rel="noopener">Trade study <span>PDF, 11 pages</span></a>
+        <a href="assets/docs/vtol-propulsion-architecture.pdf" target="_blank" rel="noopener">Overview <span>PDF, 1 page</span></a>
+      </div>
+    </header>
+    <div class="gallery gallery--drawings">
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/uav-render.png"><img src="assets/projects/vtol/uav-render.png" srcset="assets/sized/uav-render-92b667db-900.webp 900w, assets/projects/vtol/uav-render.png 1280w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1280" height="719" alt="Reference — quad-lift with pusher, Baby Shark VTOL model" loading="eager" decoding="async"></a>
+        <figcaption class="caption">Reference&nbsp;— quad-lift with pusher, Baby Shark VTOL model</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/arch-quad.png"><img src="assets/projects/vtol/arch-quad.png" srcset="assets/sized/arch-quad-088cfbb3-900.webp 900w, assets/projects/vtol/arch-quad.png 1762w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1762" height="1042" alt="Block diagram — quad-lift with pusher" loading="eager" decoding="async"></a>
+        <figcaption class="caption">Block diagram&nbsp;— quad-lift with pusher</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/arch-tilt.png"><img src="assets/projects/vtol/arch-tilt.png" srcset="assets/sized/arch-tilt-18065d15-900.webp 900w, assets/projects/vtol/arch-tilt.png 1678w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1678" height="1042" alt="Block diagram — tilt-rotor" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Block diagram&nbsp;— tilt-rotor</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/isr-field.jpg"><img src="assets/projects/vtol/isr-field.jpg" width="1070" height="672" alt="Mission context — a field from the air, reference image" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Mission context&nbsp;— a field from the air, reference image</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/ref-tilt.jpg"><img src="assets/projects/vtol/ref-tilt.jpg" srcset="assets/sized/ref-tilt-3c1e1366-900.webp 900w, assets/projects/vtol/ref-tilt.jpg 2000w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="2000" height="1334" alt="Reference — tilt-rotor, T-Drones VA17" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Reference&nbsp;— tilt-rotor, <span class="nb">T-Drones</span> VA17</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/ref-flight.jpg"><img src="assets/projects/vtol/ref-flight.jpg" width="680" height="454" alt="Reference — VTOL drone in transition flight" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Reference&nbsp;— VTOL drone in transition flight</figcaption>
+      </figure>
+    </div>
+    <div class="page-end"><a class="menu-toggle" href="projects.html"><span>All projects</span></a></div>
+    <footer class="site-foot caption">
+      <a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a>
+      <span>© Etienne Kainz <span data-year>2026</span></span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,21 +1,27 @@
-"""Home-page preview cards: six hand-picked pictures per category as small
-4:3 WebP thumbnails in assets/thumbs/<category>-<n>.webp (site.js deals them
-out when a category is pointed at).
+"""Small pictures made from the large ones: the home page's preview cards and
+the pictures a link to a page is shown with in messages and posts.
 
-The picks are the most striking picture of each project or page, not simply
-the first ones. The last card of each list lies on top of the pile, so put
-the strongest picture last. A pick can be (path, crop) to zoom in, the crop
-given as fractions of the picture: (left, top, right, bottom). Run from the
-repository root after changing them:
+Preview cards: six hand-picked pictures per category as 4:3 WebP thumbnails in
+assets/thumbs/<category>-<n>.webp (site.js deals them out when a category is
+pointed at). The picks are the most striking picture of each project or page,
+not simply the first ones. The last card of each list lies on top of the pile,
+so put the strongest picture last. A pick can be (path, crop) to zoom in, the
+crop given as fractions of the picture: (left, top, right, bottom).
+
+Link pictures: one 1200 x 630 JPEG per page in assets/share/<page>.jpg. The
+home page's, assets/share/home.jpg, was drawn by hand and is left alone.
+
+Run after changing the picks, then tools/pages.py:
 
     python3 tools/thumbs.py
 
 Needs Pillow.
 """
+import io
 import os
 import sys
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageCms, ImageOps
 
 PICKS = {  # six each, in step with DECK_SIZE in site.js
     "projects": [
@@ -51,8 +57,22 @@ PICKS = {  # six each, in step with DECK_SIZE in site.js
         "assets/certs/fig-quantum.png",
     ],
 }
+SHARE = {
+    "projects": "assets/projects/countershaft/render-gears.webp",
+    "night-light": "assets/projects/nc-01/back-lit.webp",
+    "countershaft": "assets/projects/countershaft/render-iso.webp",
+    "rod-end": "assets/projects/rod-end/render-iso.webp",
+    "scissor-lift": "assets/projects/scissor-lift/render-below.webp",
+    "vtol-study": ("assets/projects/vtol/arch-quad.png", (0.0, 0.1, 1.0, 1.0)),
+    "rocket-sim": "assets/projects/rocket-sim/results.png",
+    "rocket-design": "assets/projects/rocket-design/presentation.jpg",
+    "drawings": "assets/drawings/tmr-l-cfd-v2-mesh.webp",
+    "aerial": "assets/aerial/aerial-23.jpg",
+}
+WHOLE = {"rocket-sim", "scissor-lift"}  # shown whole on its own background instead of cropped
 COUNT = 6
 SIZE = (480, 360)
+SHARE_SIZE = (1200, 630)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "thumbs")
 
@@ -86,8 +106,28 @@ def card(src, crop=None):
         return out
 
 
+def link_picture(src, crop=None, whole=False):
+    with Image.open(os.path.join(ROOT, src)) as im:
+        icc = im.info.get("icc_profile")
+        im = ImageOps.exif_transpose(im).convert("RGB")
+    if icc:  # plain sRGB: not every service reads colour profiles
+        im = ImageCms.profileToProfile(im, io.BytesIO(icc), ImageCms.createProfile("sRGB"))
+    if crop:
+        w, h = im.size
+        im = im.crop((round(crop[0] * w), round(crop[1] * h), round(crop[2] * w), round(crop[3] * h)))
+    if whole:
+        return ImageOps.pad(im, SHARE_SIZE, Image.LANCZOS, color=im.getpixel((2, 2)))
+    return ImageOps.fit(im, SHARE_SIZE, Image.LANCZOS)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "assets", "share"), exist_ok=True)
+    for page, pick in SHARE.items():
+        src, crop = pick if isinstance(pick, tuple) else (pick, None)
+        dst = os.path.join(ROOT, "assets", "share", page + ".jpg")
+        link_picture(src, crop, page in WHOLE).save(dst, quality=86, optimize=True, progressive=True)
+        print(f"share/{page}.jpg  {os.path.getsize(dst) // 1024:>3} KB  <- {src}")
     for key, sources in PICKS.items():
         if len(sources) != COUNT:
             sys.exit(f"{key}: {len(sources)} pictures, need {COUNT}")

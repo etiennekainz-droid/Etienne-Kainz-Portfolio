@@ -3,83 +3,134 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Aerial and drone photography by Etienne Kainz across Europe, South America, Indonesia and Australia.">
-  <meta name="author" content="Etienne Kainz">
-  <meta property="og:title" content="Aerial Photography — Etienne Kainz">
-  <meta property="og:description" content="Aerial and drone photography by Etienne Kainz across Europe, South America, Indonesia and Australia.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://etiennekainz.com/assets/brand/k-logo.jpg">
   <title>Aerial Photography — Etienne Kainz</title>
-  <link rel="icon" type="image/jpeg" href="assets/brand/k-logo.jpg">
+  <meta name="description" content="Aerial and drone photography by Etienne Kainz from Europe, Latin America, Indonesia and Australia.">
+  <meta name="author" content="Etienne Kainz">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://etiennekainz.com/aerial.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Etienne Kainz">
+  <meta property="og:title" content="Aerial Photography — Etienne Kainz">
+  <meta property="og:description" content="Aerial and drone photography by Etienne Kainz from Europe, Latin America, Indonesia and Australia.">
+  <meta property="og:url" content="https://etiennekainz.com/aerial.html">
+  <meta property="og:image" content="https://etiennekainz.com/assets/share/aerial.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Spittelau incineration plant in Vienna at night, from the air">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=12">
+  <link rel="stylesheet" href="site.css?v=007ce4d7">
+  <script src="field.js?v=69342ca6" defer></script>
+  <script src="site.js?v=fe3d58ed" defer></script>
+  <script src="https://gc.zgo.at/count.js" data-goatcounter="https://eckainz.goatcounter.com/count" async></script>
 </head>
 <body data-page="aerial">
   <a class="skip-link" href="#main">Skip to content</a>
-  <canvas id="field" class="field" aria-hidden="true"></canvas>
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
 
   <header class="site-header">
-    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.png" alt="" width="407" height="900"></a>
+    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.svg" width="407" height="900" alt=""></a>
     <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span class="menu-toggle__label">Menu</span></button>
   </header>
 
-  <div class="menu" id="menu" aria-hidden="true">
+  <div class="menu" id="menu">
     <nav aria-label="Primary">
       <a href="./">Index</a>
       <a href="projects.html">Projects</a>
       <a href="drawings.html">Drawings + Misc</a>
-      <a href="aerial.html">Aerial Photography</a>
+      <a href="aerial.html" aria-current="page">Aerial Photography</a>
       <a href="certifications.html">Certifications</a>
     </nav>
-    <div class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></div>
+    <footer class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></footer>
   </div>
 
-  <main id="main" class="page" tabindex="-1">
+  <main class="page" id="main" tabindex="-1">
     <header class="page-head">
       <h1 class="shine">Aerial Photography</h1>
       <p>Drone photography from Austria, Germany, France, Brazil, Peru, Chile, Colombia, Bolivia, Panama, Indonesia and Australia.</p>
     </header>
     <div class="gallery gallery--aerial">
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-10.jpg" width="1152" height="1152" alt="Aerial photograph" loading="eager" decoding="async"></div></figure>
-        <figure class="item item--whole" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-19.jpg" width="1152" height="1152" alt="Aerial photograph" loading="eager" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-04.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-12.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item item--whole" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-23.jpg" width="2000" height="1125" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-07.jpg" width="1118" height="1118" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-02.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item item--whole" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-22.jpg" width="1500" height="2000" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-16.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-01.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-11.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item item--whole" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-24.jpg" width="2000" height="1125" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-13.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-14.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-05.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-15.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-21.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-09.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-06.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-18.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-17.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item item--whole" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-25.jpg" width="2000" height="1125" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-08.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
-        <figure class="item" data-reveal data-lightbox><div class="item__media"><img src="assets/aerial/aerial-20.jpg" width="1152" height="1152" alt="Aerial photograph" loading="lazy" decoding="async"></div></figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-10.jpg"><img src="assets/aerial/aerial-10.jpg" srcset="assets/sized/aerial-10-b3e8cff9-900.webp 900w, assets/aerial/aerial-10.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 58vw" width="1152" height="1152" alt="Lakeshore under a blue sky" loading="eager" decoding="async"></a>
+      </figure>
+      <figure class="item item--whole" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-19.jpg"><img src="assets/aerial/aerial-19.jpg" srcset="assets/sized/aerial-19-6eebd5e7-900.webp 900w, assets/aerial/aerial-19.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1152" height="1152" alt="Christ the Redeemer on Corcovado, Rio de Janeiro" loading="eager" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-04.jpg"><img src="assets/aerial/aerial-04.jpg" srcset="assets/sized/aerial-04-d03c08c0-900.webp 900w, assets/aerial/aerial-04.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1152" height="1152" alt="Cemetery and residential blocks from above" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-12.jpg"><img src="assets/aerial/aerial-12.jpg" srcset="assets/sized/aerial-12-b963e5f4-900.webp 900w, assets/aerial/aerial-12.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1152" height="1152" alt="Fields and farmhouses in low sun" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item item--whole" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-23.jpg"><img src="assets/aerial/aerial-23.jpg" srcset="assets/sized/aerial-23-dee6089d-900.webp 900w, assets/aerial/aerial-23.jpg 2000w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 42vw" width="2000" height="1125" alt="Spittelau incineration plant at night, Vienna" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-07.jpg"><img src="assets/aerial/aerial-07.jpg" srcset="assets/sized/aerial-07-71c863d7-900.webp 900w, assets/aerial/aerial-07.jpg 1118w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1118" height="1118" alt="Rodrigo de Freitas Lagoon at sunset, Rio de Janeiro" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-02.jpg"><img src="assets/aerial/aerial-02.jpg" srcset="assets/sized/aerial-02-343b92b3-900.webp 900w, assets/aerial/aerial-02.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 58vw" width="1152" height="1152" alt="Heidelberg Castle" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item item--whole" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-22.jpg"><img src="assets/aerial/aerial-22.jpg" srcset="assets/sized/aerial-22-9cbd2777-900.webp 900w, assets/aerial/aerial-22.jpg 1500w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1500" height="2000" alt="Mountain range from the air" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-16.jpg"><img src="assets/aerial/aerial-16.jpg" srcset="assets/sized/aerial-16-bec34d9d-900.webp 900w, assets/aerial/aerial-16.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1152" height="1152" alt="Two workboats moored side by side" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-01.jpg"><img src="assets/aerial/aerial-01.jpg" srcset="assets/sized/aerial-01-7c30dd03-900.webp 900w, assets/aerial/aerial-01.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1152" height="1152" alt="Sugarloaf Mountain above Rio de Janeiro" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-11.jpg"><img src="assets/aerial/aerial-11.jpg" srcset="assets/sized/aerial-11-02f67f5e-900.webp 900w, assets/aerial/aerial-11.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 42vw" width="1152" height="1152" alt="Brick church and city blocks in autumn" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item item--whole" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-24.jpg"><img src="assets/aerial/aerial-24.jpg" srcset="assets/sized/aerial-24-bdad4b63-900.webp 900w, assets/aerial/aerial-24.jpg 2000w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="2000" height="1125" alt="Valley town below desert mountains" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-13.jpg"><img src="assets/aerial/aerial-13.jpg" srcset="assets/sized/aerial-13-ea9b7d32-900.webp 900w, assets/aerial/aerial-13.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 58vw" width="1152" height="1152" alt="Rooftops and a street corner at dusk" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-14.jpg"><img src="assets/aerial/aerial-14.jpg" srcset="assets/sized/aerial-14-2bad83ed-900.webp 900w, assets/aerial/aerial-14.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1152" height="1152" alt="River mouth by the sea" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-05.jpg"><img src="assets/aerial/aerial-05.jpg" srcset="assets/sized/aerial-05-21c101d7-900.webp 900w, assets/aerial/aerial-05.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1152" height="1152" alt="Terraced apartment houses with roof gardens" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-15.jpg"><img src="assets/aerial/aerial-15.jpg" srcset="assets/sized/aerial-15-dd8d63bd-900.webp 900w, assets/aerial/aerial-15.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1152" height="1152" alt="Two people on sandy ground from above" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-21.jpg"><img src="assets/aerial/aerial-21.jpg" srcset="assets/sized/aerial-21-e1afd093-900.webp 900w, assets/aerial/aerial-21.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 42vw" width="1152" height="1152" alt="The Old Bridge in Heidelberg" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-09.jpg"><img src="assets/aerial/aerial-09.jpg" srcset="assets/sized/aerial-09-f7d30cb3-900.webp 900w, assets/aerial/aerial-09.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1152" height="1152" alt="Lake and terraced hills" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-06.jpg"><img src="assets/aerial/aerial-06.jpg" srcset="assets/sized/aerial-06-c4ab2407-900.webp 900w, assets/aerial/aerial-06.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 58vw" width="1152" height="1152" alt="House on a wooded hillside" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-18.jpg"><img src="assets/aerial/aerial-18.jpg" srcset="assets/sized/aerial-18-c4e58bb6-900.webp 900w, assets/aerial/aerial-18.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1152" height="1152" alt="City lights between dark hills after sunset" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-17.jpg"><img src="assets/aerial/aerial-17.jpg" srcset="assets/sized/aerial-17-fd36933b-900.webp 900w, assets/aerial/aerial-17.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1152" height="1152" alt="Desert mountains at sunset" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item item--whole" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-25.jpg"><img src="assets/aerial/aerial-25.jpg" srcset="assets/sized/aerial-25-251829ea-900.webp 900w, assets/aerial/aerial-25.jpg 2000w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="2000" height="1125" alt="Two people looking out over a beach at dusk" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-08.jpg"><img src="assets/aerial/aerial-08.jpg" srcset="assets/sized/aerial-08-5dad531f-900.webp 900w, assets/aerial/aerial-08.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 42vw" width="1152" height="1152" alt="Bell tower at sunset" loading="lazy" decoding="async"></a>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/aerial/aerial-20.jpg"><img src="assets/aerial/aerial-20.jpg" srcset="assets/sized/aerial-20-c38bae07-900.webp 900w, assets/aerial/aerial-20.jpg 1152w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1152" height="1152" alt="Lagoon, racecourse and the Dois Irmãos mountains, Rio de Janeiro" loading="lazy" decoding="async"></a>
+      </figure>
     </div>
-      <div class="page-end"><button class="menu-toggle" type="button" data-menu-open aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span>Menu</button></div>
-      <footer class="site-foot label"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a><span>© Etienne Kainz 2026</span></footer>
+    <div class="page-end"><button class="menu-toggle" type="button" data-menu-open aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span>Menu</span></button></div>
+    <footer class="site-foot caption">
+      <a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a>
+      <span>© Etienne Kainz <span data-year>2026</span></span>
+    </footer>
   </main>
-
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image viewer">
-    <button class="lightbox__close" type="button" data-lightbox-close>Close</button>
-    <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous image">←</button>
-    <figure><img src="data:," alt=""><figcaption class="label"><span data-lightbox-caption></span><span data-lightbox-count></span></figcaption></figure>
-    <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next image">→</button>
-  </div>
-
-  <script src="project-data.js?v=19"></script>
-  <script src="field.js?v=12"></script>
-  <script src="site.js?v=11"></script>
-  <script data-goatcounter="https://eckainz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

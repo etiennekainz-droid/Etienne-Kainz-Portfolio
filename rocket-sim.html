@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Two-Stage Rocket Simulation — Etienne Kainz</title>
+  <meta name="description" content="Two-stage rocket simulation by Etienne Kainz: a numerical ascent model in Python with drag, falling mass, staging and an ignition gate.">
+  <meta name="author" content="Etienne Kainz">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://etiennekainz.com/rocket-sim.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Etienne Kainz">
+  <meta property="og:title" content="Two-Stage Rocket Simulation — Etienne Kainz">
+  <meta property="og:description" content="Two-stage rocket simulation by Etienne Kainz: a numerical ascent model in Python with drag, falling mass, staging and an ignition gate.">
+  <meta property="og:url" content="https://etiennekainz.com/rocket-sim.html">
+  <meta property="og:image" content="https://etiennekainz.com/assets/share/rocket-sim.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Plots of altitude, velocity, thrust and mass from the two-stage rocket simulation">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css?v=007ce4d7">
+  <script src="field.js?v=69342ca6" defer></script>
+  <script src="site.js?v=fe3d58ed" defer></script>
+  <script src="https://gc.zgo.at/count.js" data-goatcounter="https://eckainz.goatcounter.com/count" async></script>
+</head>
+<body data-page="project">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Etienne Kainz — home"><img src="assets/brand/k-mark.svg" width="407" height="900" alt=""></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-toggle__lines" aria-hidden="true"></span><span class="menu-toggle__label">Menu</span></button>
+  </header>
+
+  <div class="menu" id="menu">
+    <nav aria-label="Primary">
+      <a href="./">Index</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="drawings.html">Drawings + Misc</a>
+      <a href="aerial.html">Aerial Photography</a>
+      <a href="certifications.html">Certifications</a>
+    </nav>
+    <footer class="menu__foot"><a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a></footer>
+  </div>
+
+  <main class="page" id="main" tabindex="-1">
+    <header class="page-head page-head--project">
+      <p class="page-head__meta label"><a href="projects.html">← Projects</a></p>
+      <h1 class="shine">Two-Stage Rocket Simulation</h1>
+      <div class="page-head__text">
+        <p>A numerical ascent model in Python for a small two-stage rocket, integrated with a fourth-order Runge–Kutta scheme: thrust, drag in an exponential atmosphere, falling mass, staging, and a second stage that ignites only below 25&nbsp;kPa of dynamic pressure.</p>
+        <p>With 200&nbsp;N for 8&nbsp;s and then 120&nbsp;N for 6&nbsp;s, the modelled rocket reaches about 1,680&nbsp;m after 24&nbsp;s, at a top speed of 164&nbsp;m/s.</p>
+      </div>
+      <div class="page-head__docs label">
+        <a href="assets/docs/two-stage-rocket-simulation.pdf" target="_blank" rel="noopener">Simulation report <span>PDF, 4 pages</span></a>
+      </div>
+    </header>
+    <div class="gallery gallery--drawings">
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/rocket-sim/results.png"><img src="assets/projects/rocket-sim/results.png" srcset="assets/sized/results-e5f57fdb-900.webp 900w, assets/projects/rocket-sim/results.png 1800w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1800" height="1271" alt="Results — trajectory and staging" loading="eager" decoding="async"></a>
+        <figcaption class="caption">Results&nbsp;— trajectory and staging</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/rocket-sim/physics.png"><img src="assets/projects/rocket-sim/physics.png" srcset="assets/sized/physics-a5fe9247-900.webp 900w, assets/projects/rocket-sim/physics.png 1162w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1162" height="1652" alt="Physics and parameters" loading="eager" decoding="async"></a>
+        <figcaption class="caption">Physics and parameters</figcaption>
+      </figure>
+      <figure class="item" data-reveal>
+        <a class="item__media" href="assets/projects/rocket-sim/code.png"><img src="assets/projects/rocket-sim/code.png" srcset="assets/sized/code-3c103e6b-900.webp 900w, assets/projects/rocket-sim/code.png 1216w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1216" height="683" alt="Simulation source — Python" loading="lazy" decoding="async"></a>
+        <figcaption class="caption">Simulation source&nbsp;— Python</figcaption>
+      </figure>
+    </div>
+    <div class="page-end"><a class="menu-toggle" href="projects.html"><span>All projects</span></a></div>
+    <footer class="site-foot caption">
+      <a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a>
+      <span>© Etienne Kainz <span data-year>2026</span></span>
+    </footer>
+  </main>
+</body>
+</html>
