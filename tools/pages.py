@@ -13,8 +13,8 @@ lie in assets/sized/ and carry a few letters of the picture's checksum in their
 name: a changed picture gets a new address, so no browser shows an old one.
 Copies no page uses any more are removed.
 
-Versions: site.css, site.js and field.js are linked with their checksum
-(?v=…), and site.js gets that of the preview cards, for the same reason.
+Versions: site.css and the scripts are linked with their checksum (?v=…), and
+site.js gets that of the preview cards, for the same reason.
 
 The pages stay plain HTML, and a second run changes nothing. Needs Pillow.
 """
@@ -42,11 +42,22 @@ WIDTHS = (900, 1700)
 PLACES = {
     "gallery--drawings": (6, 4, 4, 6),
     "gallery--aerial": (7, 4, 4, 6, 5, 4),
+    "gallery--sheet": (3,),
     "cert__media": (2.8, 4.2),
 }
+# Elsewhere a figure says so itself: span-7 takes seven of them.
+SPAN = re.compile(r'\bspan-(\d+)')
 # A phone's screen is three times as sharp as the picture has to be: asking for
 # three quarters of the width gets it the small copy.
 PHONE = "(max-width: 500px) 75vw, (max-width: 760px) 94vw, "
+HALF = "(max-width: 760px) 47vw, "
+
+# Pictures with a place of their own.
+SINGLE = {
+    "home__photo": "(max-width: 760px) 184px, 316px",
+    "model__still": PHONE + "94vw",
+    "hero": "(max-width: 760px) 98vw, 80vw",
+}
 
 ORDER = ("class", "src", "srcset", "sizes", "width", "height", "alt")
 
@@ -102,15 +113,28 @@ def copies(path):
 
 def places(page):
     """Every picture of a page to fill in: (start, end, tag, sizes)."""
-    for m in re.finditer(r'<img class="home__photo"[^>]*>', page):
-        yield m.start(), m.end(), m.group(0), "(max-width: 760px) 184px, 316px"
-    starts = [(m.start(), PLACES[m.group(1)]) for m in
-              re.finditer(r'class="(?:gallery )?(%s)[ "]' % "|".join(PLACES), page)]
-    for n, (start, columns) in enumerate(starts):
-        end = starts[n + 1][0] if n + 1 < len(starts) else len(page)
-        for i, m in enumerate(re.finditer(r'class="item__media"[^>]*>\s*(<img [^>]*>)', page[start:end])):
-            sizes = PHONE + f"{round(columns[i % len(columns)] / 12 * 100)}vw"
-            yield start + m.start(1), start + m.end(1), m.group(1), sizes
+    for m in re.finditer(r'<img class="(home__photo|model__still)"[^>]*>', page):
+        yield m.start(), m.end(), m.group(0), SINGLE[m.group(1)]
+    galleries = [(m.start(), m.group(1)) for m in
+                 re.finditer(r'class="(?:gallery )?(%s)[ "]' % "|".join(PLACES), page)]
+    seen = {}
+    for m in re.finditer(r'(?:<figure class="([^"]*)"[^>]*>\s*)?<(?:a|div) class="item__media"[^>]*>\s*(<img [^>]*>)', page):
+        figure, tag = m.group(1) or "", m.group(2)
+        if re.search(r'src="[^"]+\.svg"', tag):
+            continue  # a drawing in lines needs no copies: its size stands in the page
+        span = SPAN.search(figure)
+        if "hero" in figure.split():
+            sizes = SINGLE["hero"]
+        elif span:
+            sizes = PHONE + f"{round(int(span.group(1)) / 12 * 100)}vw"
+        else:
+            before = [g for g in galleries if g[0] < m.start()]
+            if not before:
+                continue
+            columns = PLACES[before[-1][1]]
+            i = seen[before[-1]] = seen.get(before[-1], -1) + 1
+            sizes = (HALF if before[-1][1] == "gallery--sheet" else PHONE) + f"{round(columns[i % len(columns)] / 12 * 100)}vw"
+        yield m.start(2), m.end(2), tag, sizes
 
 
 def filled(tag, sizes, info):
@@ -151,7 +175,7 @@ def main():
     # The preview cards' version, then the styles' and scripts'.
     cards = sorted(glob.glob(os.path.join(ROOT, "assets/thumbs/*.webp")))
     write("site.js", re.sub(r'(DECK_VERSION = ")[^"]*"', rf'\g<1>{checksum(*cards)}"', read("site.js")))
-    version = {name: checksum(name) for name in ("site.css", "site.js", "field.js")}
+    version = {name: checksum(name) for name in ("site.css", "site.js", "field.js", "gearbox.js")}
 
     wanted = {}
     for name, page in pages.items():
@@ -167,7 +191,7 @@ def main():
         info = dict(zip(wanted, pool.map(copies, wanted)))
 
     for name, page in pages.items():
-        for start, end, tag, sizes in reversed(list(places(page))):
+        for start, end, tag, sizes in sorted(places(page), reverse=True):  # from the end, so the places hold
             page = page[:start] + filled(tag, sizes, info) + page[end:]
         for file, v in version.items():
             page = re.sub(rf'(["/]{re.escape(file)})(\?v=\w+)?"', rf'\1?v={v}"', page)

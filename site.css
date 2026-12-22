@@ -34,6 +34,7 @@
   --muted: rgba(255, 255, 255, .6);
   --line: rgba(255, 255, 255, .16);
   --line-strong: rgba(255, 255, 255, .55);
+  --copper: #b8561b; /* the countershaft, nothing else */
   --display: "Geist", "Geist Stand-in", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --edge: clamp(20px, 3.2vw, 48px);
@@ -954,6 +955,557 @@ a.item__media {
   aspect-ratio: auto;
 }
 
+/* ---------------------------------------------------------- chapters */
+/* A project told in chapters, on the 12 columns of the galleries: words and a
+   table side by side, pictures below, each as wide as its span-… says (which
+   tools/pages.py reads as well). */
+/* The title picture stands free on the sky. The file has wide empty edges, so
+   its box is larger than its place and reaches past the window's edge, where
+   the header cuts it. */
+.page-head--wide {
+  max-width: none;
+  margin: 0 calc(-1 * var(--right)) 0 calc(-1 * var(--left));
+  padding: 0 var(--right) 0 var(--left);
+  overflow-x: hidden; /* for browsers that do not know the next one */
+  overflow-x: clip;
+}
+
+.hero {
+  margin: 14px 0 0;
+}
+
+.hero .item__media {
+  width: 144%;
+  margin: 0 0 0 -21.3%;
+}
+
+.hero figcaption {
+  margin: -7% 0 0;
+}
+
+/* Beside the title where there is room for both. */
+@media (min-width: 1001px) {
+  .page-head--wide {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--gutter);
+  }
+
+  .page-head--wide > * {
+    grid-column: 1 / span 5;
+    z-index: 1;
+  }
+
+  .page-head--wide > :nth-child(1) { grid-row: 1; }
+  .page-head--wide > :nth-child(2) { grid-row: 2; }
+  .page-head--wide > :nth-child(3) { grid-row: 3; }
+
+  .page-head--wide > .hero {
+    grid-column: 4 / -1;
+    grid-row: 1 / -1;
+    z-index: 0;
+    margin: -7% -17.5% 0 6%;
+  }
+
+  .hero .item__media {
+    width: auto;
+    margin: 0;
+  }
+
+  .hero figcaption {
+    margin: -5% 16% 0 17%;
+  }
+}
+
+.hero .item__media,
+.item--bare .item__media {
+  overflow: visible;
+  border-color: transparent;
+  background: none;
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(36px, 5vw, 84px) var(--gutter);
+  margin-top: clamp(88px, 12vw, 190px);
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* Words on the left third, what they speak of beside them. */
+.chapter__text {
+  grid-column: 1 / span 4;
+}
+
+.chapter__text--wide {
+  grid-column: 1 / span 7;
+}
+
+.chapter__table {
+  grid-column: 5 / -1;
+}
+
+.chapter h2 {
+  margin: 14px 0 0;
+  color: #fff;
+  font-size: clamp(24px, 2.4vw, 38px);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1.12;
+}
+
+.chapter__text p:not(.caption) {
+  max-width: 48ch;
+  margin: 20px 0 0;
+  color: #d9d9d9;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.5;
+  letter-spacing: -.005em;
+}
+
+.chapter__text .caption,
+.chapter__table .caption {
+  max-width: 64ch;
+  margin: 20px 0 0;
+}
+
+.span-4 { grid-column: span 4; }
+.span-8 { grid-column: span 8; }
+.span-12 { grid-column: span 12; }
+
+/* The smaller pictures of a chapter, all of one size. */
+.gallery--sheet {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px var(--gutter);
+}
+
+.gallery--sheet .item {
+  grid-column: auto;
+}
+
+.gallery--sheet .item__media img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.gallery--sheet .item--whole .item__media {
+  background: #000;
+}
+
+.gallery--sheet .item--whole .item__media img {
+  object-fit: contain;
+}
+
+/* The shaft, free on the sky as well: its file is empty above and below. */
+.item--bare {
+  margin: -6% 0 -1%;
+}
+
+.item--bare figcaption {
+  margin-top: -7%;
+}
+
+/* ------------------------------------------------------------- tables */
+.data {
+  width: 100%;
+  border-collapse: collapse;
+  color: #ececec;
+  font-size: clamp(15px, 1.15vw, 17px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.data th,
+.data td {
+  padding: 13px 18px 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.data thead th {
+  padding-top: 0;
+  color: var(--muted);
+  font: 400 12.5px/1.5 var(--mono);
+  letter-spacing: -.01em;
+  vertical-align: bottom;
+}
+
+.data tbody th {
+  color: #fff;
+}
+
+.data th:last-child,
+.data td:last-child {
+  padding-right: 0;
+}
+
+.data sub {
+  font-size: .8em;
+  line-height: 0;
+}
+
+.data--results td {
+  font-size: clamp(17px, 1.4vw, 21px);
+}
+
+.data--results th:last-child,
+.data--results td:last-child {
+  text-align: right;
+}
+
+.data__least {
+  display: block;
+  white-space: nowrap;
+}
+
+/* A value that falls short: outlined, as the site has no second colour. */
+.data__miss {
+  margin: 0 -.45em;
+  padding: .12em .45em;
+  outline: 1px solid #fff;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.data__sign {
+  display: inline-block;
+  width: 1.9em;
+  height: 1em;
+  margin-right: 1ch;
+  outline: 1px solid #fff;
+  outline-offset: -1px;
+  vertical-align: -.12em;
+}
+
+/* ------------------------------------------------------------- charts */
+/* Drawn on white, and never smaller than drawn: where there is no room for
+   that they scroll sideways. */
+.chart__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.chart .item__media {
+  min-width: 690px;
+  border: 0;
+}
+
+/* Said only where a chart is wider than its place. */
+.chart__hint {
+  display: none;
+}
+
+@media (max-width: 731px) {
+  .chart__hint {
+    display: block;
+    margin: 12px 0 0;
+    color: #fff;
+  }
+
+  .chart figcaption {
+    margin-top: 6px;
+  }
+}
+
+/* Its caption where a chapter has its words. */
+@media (min-width: 1141px) {
+  .chart--wide {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+
+  .chart--wide .chart__scroll {
+    grid-column: 5 / -1;
+  }
+
+  .chart--wide figcaption {
+    grid-row: 1;
+    grid-column: 1 / span 3;
+    margin-top: 0;
+  }
+}
+
+/* The whole width for the charts, and for the picture that stands beside one. */
+@media (max-width: 1140px) {
+  .chapter .chart,
+  .chapter .chart + .item {
+    grid-column: 1 / -1;
+  }
+}
+
+/* On the white, and within the edge that scrolls. */
+.chart .item__media:focus-visible {
+  outline-color: #000;
+  outline-offset: -6px;
+}
+
+/* ---------------------------------------------------------- 3D model */
+.model {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.model__stage {
+  position: relative;
+  height: clamp(340px, 66vh, 720px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #060606;
+  -webkit-user-select: none; /* a long press and a drag are for the model */
+  user-select: none;
+}
+
+/* A picture of the model until the model itself stands. */
+.model__still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 4%;
+  object-fit: contain;
+  transition: opacity .8s var(--ease);
+}
+
+.model__view {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  transition: opacity .8s var(--ease);
+}
+
+.model__view:focus-visible {
+  outline-offset: -5px;
+}
+
+.model__view.is-held {
+  cursor: grabbing;
+}
+
+.is-ready .model__view {
+  opacity: 1;
+  visibility: visible;
+}
+
+.is-ready .model__still {
+  opacity: 0;
+}
+
+.model__note {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  margin: 0;
+}
+
+.model__bar {
+  touch-action: manipulation; /* two quick taps are two taps, not a zoom */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  transition: opacity .4s var(--ease);
+}
+
+.model__bar:disabled {
+  opacity: .4;
+}
+
+.model__set {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.model__set > .caption {
+  margin-right: 6px;
+}
+
+.model__bar button {
+  min-width: 44px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  background: rgba(0, 0, 0, .35);
+  color: #fff;
+  font: 500 12.5px/1 var(--mono);
+  cursor: pointer;
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+
+.model__bar button[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+.model__gears {
+  display: flex;
+}
+
+.model__gears button + button {
+  margin-left: -1px;
+}
+
+.model__bar input {
+  width: 140px;
+  height: 40px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.model__bar input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: rgba(255, 255, 255, .5);
+}
+
+.model__bar input::-moz-range-track {
+  height: 1px;
+  background: rgba(255, 255, 255, .5);
+}
+
+/* A square of 14 px with a clear edge around it, for a finger to take hold. */
+.model__bar input::-webkit-slider-thumb {
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  border: 10px solid transparent;
+  background: #fff padding-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.model__bar input::-moz-range-thumb {
+  width: 34px;
+  height: 34px;
+  border: 10px solid transparent;
+  border-radius: 0;
+  background: #fff padding-box;
+}
+
+/* As wide as its longest words, so that no gear moves the page. */
+.model__speeds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 20px;
+  min-width: min(100%, 64ch);
+  margin: 0 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.model__speeds div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1ch;
+}
+
+.model__speeds dd {
+  margin: 0;
+  color: #fff;
+}
+
+/* In one line the unit at its end does for all three. */
+.model__unit {
+  display: none;
+}
+
+/* The one part in colour, on the page as in the model. */
+.is-copper::before {
+  content: "";
+  display: inline-block;
+  width: .62em;
+  height: .62em;
+  margin-right: .7ch;
+  background: var(--copper);
+}
+
+.model figcaption {
+  margin-top: 12px;
+}
+
+/* How to turn it: with a mouse and keys, or with a finger. */
+.model__swipe {
+  display: none;
+}
+
+@media (hover: none) {
+  .model__drag {
+    display: none;
+  }
+
+  .model__swipe {
+    display: inline;
+  }
+}
+
+/* The model cannot be shown: the picture stays, the controls go. */
+.is-still .model__bar,
+.is-still .model__how {
+  display: none;
+}
+
+/* ------------------------------------------------- credit and files */
+.chapter__text--credit {
+  grid-column: 1 / span 7;
+}
+
+.chapter__text--credit p:not(.caption) {
+  color: #fff;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.42;
+}
+
+.files {
+  display: grid;
+  grid-column: 9 / -1;
+  gap: 10px;
+}
+
+.files h2 {
+  margin-bottom: 10px;
+}
+
+.files a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 2ch;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  color: #fff;
+  font: 400 12.5px/1.5 var(--mono);
+  text-decoration: none;
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+
+.files span {
+  opacity: .7;
+}
+
 /* -------------------------------------------------------- page end */
 /* One button in the middle: the menu on the category pages, the project
    list under a project. It looks like the menu button in the header. */
@@ -1154,6 +1706,7 @@ a.item__media {
   .menu-toggle:hover,
   .viewer__nav:hover,
   .page-head__docs a:hover,
+  .files a:hover,
   .deck__hint.is-on:hover {
     background: #fff;
     color: #000;
@@ -1216,6 +1769,7 @@ a.item__media {
   .menu-toggle:active,
   .viewer__nav:active,
   .page-head__docs a:active,
+  .files a:active,
   .deck__hint.is-on:active {
     background: #fff;
     color: #000;
@@ -1263,6 +1817,89 @@ a.item__media {
     grid-column: 1;
   }
 
+  .chapter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .chapter > * {
+    grid-column: 1;
+  }
+
+  /* The shaft itself as wide as the words: it takes 78 % of its file, whose
+     empty edges go past the screen's. */
+  .item--bare {
+    margin: 0 calc(-1 * var(--right)) 0 calc(-1 * var(--left));
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .item--bare .item__media {
+    width: calc((100% - var(--left) - var(--right)) * 1.276);
+    margin-left: calc(var(--left) - (100% - var(--left) - var(--right)) * .18);
+  }
+
+  .item--bare figcaption {
+    margin: -6% var(--right) 0 var(--left);
+  }
+
+  .gallery--sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px var(--gutter);
+  }
+
+  .data th,
+  .data td {
+    padding-right: 10px;
+  }
+
+  .data td {
+    font-size: 15px;
+  }
+
+  .data thead th {
+    font-size: 12px;
+  }
+
+  .model__stage {
+    height: clamp(290px, 92vw, 420px);
+  }
+
+  .model__bar {
+    gap: 14px 20px;
+  }
+
+  .model__set {
+    width: 100%;
+  }
+
+  .model__gears {
+    flex: 1;
+  }
+
+  .model__bar button {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 4px;
+  }
+
+  .model__bar input {
+    flex: 1;
+    height: 44px;
+  }
+
+  .model__speeds {
+    display: grid;
+    justify-content: stretch;
+    width: 100%;
+    margin: 0;
+  }
+
+  .model__unit {
+    display: inline;
+  }
+
   .viewer {
     --top: 68px;
     --side: 14px;
@@ -1292,6 +1929,23 @@ a.item__media {
   .viewer__nav {
     top: auto;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  }
+}
+
+/* The narrowest phones: five columns side by side need every pixel. */
+@media (max-width: 350px) {
+  .data th,
+  .data td {
+    padding-right: 6px;
+    font-size: 13px;
+  }
+
+  .data--results td {
+    font-size: 15px;
+  }
+
+  .data thead th {
+    font-size: 10.5px;
   }
 }
 
@@ -1415,6 +2069,10 @@ a.item__media {
     padding-top: calc(var(--header) + 40px);
   }
 
+  .model__stage {
+    height: clamp(220px, 72vh, 400px);
+  }
+
   .viewer {
     --top: 14px;
     --side: calc(max(var(--left), var(--right)) + 68px);
@@ -1456,8 +2114,8 @@ a.item__media {
   }
 }
 
-/* High contrast (Windows): the system's own text colour, no gradient. */
-/* High contrast: the system's own colours, lines drawn in the text colour. */
+/* High contrast (Windows): the system's own colours, lines drawn in the text
+   colour, no gradient. */
 @media (forced-colors: active) {
   .shine {
     background: none;
@@ -1468,6 +2126,43 @@ a.item__media {
   .menu-toggle__lines::after,
   .home__nav a::before {
     background: CanvasText;
+  }
+
+  .model__bar button[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .is-copper::before {
+    forced-color-adjust: none;
+  }
+
+  /* There a clear edge would be drawn, and the track not. */
+  .model__bar input {
+    forced-color-adjust: none;
+  }
+
+  .model__bar input::-webkit-slider-runnable-track {
+    background: CanvasText;
+  }
+
+  .model__bar input::-moz-range-track {
+    background: CanvasText;
+  }
+
+  .model__bar input::-webkit-slider-thumb {
+    background: CanvasText padding-box;
+  }
+
+  .model__bar input::-moz-range-thumb {
+    background: CanvasText padding-box;
+  }
+
+  /* Gradients are left out: the page must not show through the header. */
+  .site-header::before {
+    inset: 0;
+    background: Canvas;
   }
 
   /* Each line gets a plain backing there, which must not cut the one above. */
@@ -1517,6 +2212,11 @@ a.item__media {
   .page {
     padding-top: 72px;
   }
+
+  .model__bar,
+  .model__how {
+    display: none;
+  }
 }
 
 /* On paper: black on white, every picture there, none cut in two. */
@@ -1547,7 +2247,11 @@ a.item__media {
   .viewer,
   .page-end,
   .page-head__meta,
-  .item__arrow {
+  .item__arrow,
+  .chart__hint,
+  .model__view,
+  .model__bar,
+  .model__how {
     display: none !important;
   }
 
@@ -1617,12 +2321,29 @@ a.item__media {
     font-size: 14pt;
   }
 
-  .cert {
+  .cert,
+  .chapter__text,
+  .chapter__table,
+  .model__stage,
+  .files {
     break-inside: avoid;
   }
 
   .certs {
     gap: 10mm;
+  }
+
+  .model__stage {
+    background: none;
+  }
+
+  .is-ready .model__still {
+    opacity: 1;
+  }
+
+  .data__miss,
+  .data__sign {
+    outline-color: #000;
   }
 
   .site-foot {

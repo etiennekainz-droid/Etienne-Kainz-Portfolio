@@ -1,6 +1,7 @@
 /* Site behaviour: the menu, page changes that keep the background running,
-   pictures flowing in, the home page's preview cards, and the viewer that
-   pictures open in. Every page is plain HTML and can be read without it. */
+   pictures flowing in, the home page's preview cards, the viewer that
+   pictures open in, and the stage of a 3D model. Every page is plain HTML and
+   can be read without it. */
 (() => {
   "use strict";
 
@@ -111,6 +112,33 @@
     img.addEventListener("error", done, { once: true });
   }
 
+  // -------------------------------------------------------------- 3D model
+  // The module that runs a page's model (data-model) is fetched when its stage
+  // is about to come into view, and what it set up goes when the page changes.
+  let clearStage = () => {};
+
+  function setStage(scope) {
+    clearStage();
+    clearStage = () => {};
+    const stage = scope.querySelector("[data-model]");
+    if (!stage || !("IntersectionObserver" in window)) return;
+    let gone = false;
+    let unmount = null;
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      near.disconnect();
+      import(new URL(stage.getAttribute("data-model"), window.location.href).href).then((model) => {
+        if (!gone) unmount = model.mount(stage);
+      }).catch(() => stage.classList.add("is-still"));
+    }, { rootMargin: "20% 0px" });
+    near.observe(stage);
+    clearStage = () => {
+      gone = true;
+      near.disconnect();
+      if (unmount) unmount();
+    };
+  }
+
   // ---------------------------------------------------------------- viewer
   const viewer = makeViewer();
 
@@ -131,6 +159,7 @@
     let count = null;
     let slides = [];        // left, middle, right
     let items = [];         // the pictures of the page
+    let language = "";      // and the language of their words
     let index = 0;
     let isOpen = false;
     let turn = 0;           // counts opening and closing, so a late timer knows it is late
@@ -152,6 +181,7 @@
     const middle = () => slides[1];
 
     function collect(scope) {
+      language = scope.lang;
       items = all("a.item__media", scope).map((link) => {
         const img = link.querySelector("img");
         const figure = link.closest("figure") || link;
@@ -172,6 +202,7 @@
       el = doc.createElement("div");
       el.className = "viewer";
       el.tabIndex = -1;
+      el.lang = "en";
       el.setAttribute("role", "dialog");
       el.setAttribute("aria-modal", "true");
       el.setAttribute("aria-label", "Picture viewer");
@@ -273,6 +304,7 @@
         if (then) then();
       }, { once: true });
       img.alt = slide.item.img.alt;
+      img.lang = language;
       img.src = slide.item.link.href;
     }
 
@@ -298,6 +330,7 @@
 
     function label() {
       const item = items[index];
+      caption.lang = language;
       if (item.words) caption.innerHTML = item.words;
       else caption.textContent = item.text;
       count.textContent = String(index + 1).padStart(2, "0") + " / " + String(items.length).padStart(2, "0");
@@ -1182,6 +1215,7 @@
     all("[data-year]", main).forEach((el) => { el.textContent = String(new Date().getFullYear()); });
     viewer.collect(main);
     reveal(main);
+    setStage(main);
     markCurrent();
     field().setScene(page);
     if (page === "home" && window.matchMedia("(hover: hover)").matches) setTimeout(deck.warm, 1200);
@@ -1263,6 +1297,8 @@
       syncHead(next);
       body.setAttribute("data-page", next.body.getAttribute("data-page") || "page");
       body.classList.add("is-entering");
+      // One page is in German; the menu around it stays as it is.
+      if (!nextMain.lang) nextMain.lang = next.documentElement.lang;
       doc.querySelector("main").replaceWith(doc.importNode(nextMain, true));
       window.scrollTo(0, push ? 0 : places[step] || 0);
       initPage();
@@ -1273,6 +1309,7 @@
         window.requestAnimationFrame(() => body.classList.remove("is-entering"));
       });
       doc.querySelector("main").focus({ preventScroll: true });
+      status.lang = nextMain.lang;
       status.textContent = doc.title;
     }).catch(() => {
       if (mine !== turns) return;
