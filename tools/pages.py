@@ -16,19 +16,26 @@ Copies no page uses any more are removed.
 Versions: site.css and the scripts are linked with their checksum (?v=…), and
 site.js gets that of the preview cards, for the same reason.
 
+Sitemap: sitemap.xml lists every page that names itself as its original
+(rel="canonical"), with the day its content last changed. Search engines come
+back for a page when that day is newer than their last visit.
+
 The pages stay plain HTML, and a second run changes nothing. Needs Pillow.
 """
+import datetime
 import glob
 import hashlib
 import io
 import os
 import re
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://etiennekainz.com/"
 SIZED = "assets/sized"
 QUALITY = 80
 
@@ -168,6 +175,41 @@ def read(path):
         return f.read()
 
 
+def committed(name):
+    """A page as it stands in the last commit, or None."""
+    try:
+        return subprocess.run(["git", "show", f"HEAD:{name}"], cwd=ROOT,
+                              capture_output=True, check=True).stdout.decode("utf-8")
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def content(page):
+    """A page without what this script writes into it."""
+    page = re.sub(r"\?v=\w+", "", page)
+    return re.sub(r' (?:srcset|sizes|width|height)="[^"]*"', "", page)
+
+
+def sitemap(pages):
+    """The pages in the order they have there, new ones at the end. A page that
+    differs from the last commit gets today's date, the others keep theirs."""
+    listed = re.findall(r"<loc>([^<]+)</loc>(?:<lastmod>([^<]+)</lastmod>)?", read("sitemap.xml"))
+    dates, today = dict(listed), datetime.date.today().isoformat()
+    lines = {}
+    for name, page in pages.items():
+        address = SITE + ("" if name == "index.html" else name)
+        if f'<link rel="canonical" href="{address}">' not in page:
+            continue
+        before = committed(name)
+        changed = before is not None and content(before) != content(page)
+        date = today if changed or not dates.get(address) else dates[address]
+        lines[address] = f"  <url><loc>{address}</loc><lastmod>{date}</lastmod></url>\n"
+    order = [a for a in dates if a in lines] + [a for a in lines if a not in dates]
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + "".join(lines[a] for a in order) + "</urlset>\n")
+
+
 def main():
     os.makedirs(os.path.join(ROOT, SIZED), exist_ok=True)
     pages = {os.path.basename(p): read(p) for p in sorted(glob.glob(os.path.join(ROOT, "*.html")))}
@@ -196,6 +238,8 @@ def main():
         for file, v in version.items():
             page = re.sub(rf'(["/]{re.escape(file)})(\?v=\w+)?"', rf'\1?v={v}"', page)
         write(name, page)
+        pages[name] = page
+    sitemap(pages)
 
     used = {copy for _, made in info.values() for copy, _ in made}
     for path in glob.glob(os.path.join(ROOT, SIZED, "*.webp")):

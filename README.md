@@ -18,7 +18,8 @@ three.js, for the 3D model on one page, and the site serves it itself.
 | `project.html` | Only sends old links (`project.html?p=rod-end`) on to the new pages. |
 
 All text is in the pages themselves. They can be read without JavaScript and
-printed; `sitemap.xml` and `robots.txt` are for search engines.
+printed. `sitemap.xml` and `robots.txt` are for search engines; every page says
+in its head which address is the original one (`rel="canonical"`).
 
 ## Changing something
 
@@ -32,9 +33,10 @@ python3 tools/pages.py
 
 It writes each picture's size into the pages, makes the smaller copies that
 phones and galleries load (`assets/sized/`, never edited by hand), removes
-those no longer needed, and stamps new versions on the styles and scripts so
-that no browser shows old ones. It stops if a picture is missing, and changes
-nothing when there is nothing to do.
+those no longer needed, stamps new versions on the styles and scripts so that
+no browser shows old ones, and keeps `sitemap.xml` with the day each page last
+changed. It stops if a picture is missing, and changes nothing when there is
+nothing to do.
 
 **A picture.** Copy a `<figure>` in the page and change four things: the link,
 `src`, `alt` and the caption. Leave out `srcset`, `sizes`, `width` and
@@ -68,8 +70,8 @@ smaller than they can be read: on a phone they scroll sideways.
 
 **A project.** Copy a project page and change its text, its pictures and, in
 the head, the title, the description and the addresses. Then add a card to
-`projects.html`, a line to `sitemap.xml` and a picture to `SHARE` in
-`tools/thumbs.py`, and run both tools.
+`projects.html` and a picture to `SHARE` in `tools/thumbs.py`, and run both
+tools.
 
 **Preview cards and link pictures.** `python3 tools/thumbs.py` makes the cards
 of the home page (`assets/thumbs/`) and the pictures a link is shown with in
