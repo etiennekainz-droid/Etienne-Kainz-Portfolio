@@ -22,9 +22,9 @@
   <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=878af6d2">
+  <link rel="stylesheet" href="site.css?v=4f9f4587">
   <script src="field.js?v=69342ca6" defer></script>
-  <script src="site.js?v=a1fd49d6" defer></script>
+  <script src="site.js?v=3b8dd055" defer></script>
   <script src="https://gc.zgo.at/count.js" data-goatcounter="https://eckainz.goatcounter.com/count" async></script>
 </head>
 <body data-page="project">
@@ -48,44 +48,37 @@
   </div>
 
   <main class="page" id="main" tabindex="-1">
-    <header class="page-head page-head--project">
+    <header class="page-head page-head--project page-head--lead">
       <p class="page-head__meta label"><a href="projects.html">← Projects</a></p>
       <h1 class="shine">VTOL Propulsion Trade Study</h1>
-      <div class="page-head__text">
-        <p>A system-level comparison of two propulsion architectures for a small fixed-wing reconnaissance (ISR) drone with vertical take-off: quad-lift with a separate pusher propeller, and tilt-rotor. Hover power is estimated with actuator-disk theory, cruise power from the drag in level flight.</p>
-        <p>Quad-lift needs about 476&nbsp;W in hover against 842&nbsp;W for the tilt-rotor, which in turn cruises on 118&nbsp;W instead of 138&nbsp;W. For the mission defined in the study, quad-lift with a pusher is the better baseline; the tilt-rotor suits missions with long cruise phases.</p>
-        <p>The aircraft in the pictures are reference examples, not the design analysed.</p>
-      </div>
-      <div class="page-head__docs label">
-        <a href="assets/docs/vtol-isr-propulsion.pdf" target="_blank" rel="noopener">Trade study <span>PDF, 11 pages</span></a>
+      <figure class="item lead">
+        <a class="item__media" href="assets/projects/vtol/uav-render.png"><img src="assets/projects/vtol/uav-render.png" srcset="assets/sized/uav-render-92b667db-900.webp 900w, assets/projects/vtol/uav-render.png 1280w" sizes="(max-width: 500px) 75vw, (max-width: 1000px) 94vw, 65vw" width="1280" height="719" alt="Baby Shark VTOL drone, a reference example: four lift rotors on two booms, one pusher propeller behind the fuselage" fetchpriority="high" loading="eager" decoding="async"></a>
+      </figure>
+      <div class="page-head__side">
+        <p>Quad-lift with a pusher propeller against tilt-rotor for a small reconnaissance drone: about 476&nbsp;W against 842&nbsp;W in hover, 138&nbsp;W against 118&nbsp;W in cruise.</p>
+        <div class="page-head__docs">
+          <a href="assets/docs/vtol-isr-propulsion.pdf" target="_blank" rel="noopener">Trade study <span>PDF</span></a>
+        </div>
       </div>
     </header>
-    <div class="gallery gallery--drawings">
-      <figure class="item" data-reveal>
-        <a class="item__media" href="assets/projects/vtol/hq-90.jpg"><img src="assets/projects/vtol/hq-90.jpg" srcset="assets/sized/hq-90-17de2253-900.webp 900w, assets/sized/hq-90-17de2253-1700.webp 1700w, assets/projects/vtol/hq-90.jpg 2400w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="2400" height="1451" alt="HQ-90 drone on the ground from above: four lift rotors on two booms, one pusher propeller behind the fuselage" loading="eager" decoding="async"></a>
-        <figcaption class="caption">Reference&nbsp;— quad-lift with pusher, <span class="nb">HQ-90</span> at NASA Armstrong. <span class="nb">Photo: NASA/Ken Ulbrich</span></figcaption>
+    <div class="gallery" style="--row: 19%">
+      <figure class="item" style="--r: 1.654" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/hq-90.jpg"><img src="assets/projects/vtol/hq-90.jpg" srcset="assets/sized/hq-90-17de2253-900.webp 900w, assets/sized/hq-90-17de2253-1700.webp 1700w, assets/projects/vtol/hq-90.jpg 2400w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 32vw" width="2400" height="1451" alt="HQ-90 drone at NASA Armstrong, on the ground from above: four lift rotors on two booms, one pusher propeller behind the fuselage" loading="lazy" decoding="async"></a>
       </figure>
-      <figure class="item" data-reveal>
-        <a class="item__media" href="assets/projects/vtol/arch-quad.png"><img src="assets/projects/vtol/arch-quad.png" srcset="assets/sized/arch-quad-e2982329-900.webp 900w, assets/projects/vtol/arch-quad.png 1762w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1762" height="1042" alt="Block diagram — quad-lift with pusher" loading="eager" decoding="async"></a>
-        <figcaption class="caption">Block diagram&nbsp;— quad-lift with pusher</figcaption>
+      <figure class="item" style="--r: 1.526" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/xv-15.jpg"><img src="assets/projects/vtol/xv-15.jpg" srcset="assets/sized/xv-15-5f46ae11-900.webp 900w, assets/sized/xv-15-5f46ae11-1700.webp 1700w, assets/projects/vtol/xv-15.jpg 2400w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 30vw" width="2400" height="1573" alt="XV-15 tilt-rotor aircraft in the wind tunnel at NASA Ames, 1978, the two large rotors at the wing tips tilted forward" loading="lazy" decoding="async"></a>
       </figure>
-      <figure class="item" data-reveal>
-        <a class="item__media" href="assets/projects/vtol/arch-tilt.png"><img src="assets/projects/vtol/arch-tilt.png" srcset="assets/sized/arch-tilt-18065d15-900.webp 900w, assets/projects/vtol/arch-tilt.png 1678w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1678" height="1042" alt="Block diagram — tilt-rotor" loading="lazy" decoding="async"></a>
-        <figcaption class="caption">Block diagram&nbsp;— tilt-rotor</figcaption>
+      <figure class="item" style="--r: 1.552" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/hover-power.png"><img src="assets/projects/vtol/hover-power.png" srcset="assets/sized/hover-power-27832b1d-900.webp 900w, assets/sized/hover-power-27832b1d-1700.webp 1700w, assets/projects/vtol/hover-power.png 3600w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 30vw" width="3600" height="2320" alt="Chart: hover power falls as the total rotor disk area grows. Tilt-rotor with two rotors of 0.24 m: 842 W. Quad-lift with four rotors of 0.30 m: 476 W" loading="lazy" decoding="async"></a>
       </figure>
-      <figure class="item" data-reveal>
-        <a class="item__media" href="assets/projects/vtol/xv-15.jpg"><img src="assets/projects/vtol/xv-15.jpg" srcset="assets/sized/xv-15-5f46ae11-900.webp 900w, assets/sized/xv-15-5f46ae11-1700.webp 1700w, assets/projects/vtol/xv-15.jpg 2400w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="2400" height="1573" alt="XV-15 aircraft on its supports in a dark wind tunnel, the two large rotors at the wing tips tilted forward" loading="lazy" decoding="async"></a>
-        <figcaption class="caption">Reference&nbsp;— tilt-rotor, <span class="nb">XV-15</span> in the wind tunnel at NASA Ames, 1978. <span class="nb">Photo: NASA/Bob Carnahan</span></figcaption>
+      <figure class="item" style="--r: 1.691" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/arch-quad.png"><img src="assets/projects/vtol/arch-quad.png" srcset="assets/sized/arch-quad-e2982329-900.webp 900w, assets/projects/vtol/arch-quad.png 1762w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 48vw" width="1762" height="1042" alt="Block diagram — quad-lift with pusher" loading="lazy" decoding="async"></a>
       </figure>
-      <figure class="item" data-reveal>
-        <a class="item__media" href="assets/projects/vtol/hover-power.png"><img src="assets/projects/vtol/hover-power.png" srcset="assets/sized/hover-power-27832b1d-900.webp 900w, assets/sized/hover-power-27832b1d-1700.webp 1700w, assets/projects/vtol/hover-power.png 3600w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="3600" height="2320" alt="Chart: hover power falls as the total rotor disk area grows. Tilt-rotor with two rotors of 0.24 m: 842 W. Quad-lift with four rotors of 0.30 m: 476 W" loading="lazy" decoding="async"></a>
-        <figcaption class="caption">Hover power over rotor disk area&nbsp;— <span class="nb">actuator-disk</span> theory, rotors to&nbsp;scale</figcaption>
-      </figure>
-      <figure class="item" data-reveal>
-        <a class="item__media" href="assets/projects/vtol/uav-render.png"><img src="assets/projects/vtol/uav-render.png" srcset="assets/sized/uav-render-92b667db-900.webp 900w, assets/projects/vtol/uav-render.png 1280w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1280" height="719" alt="Reference — quad-lift with pusher, Baby Shark VTOL model" loading="lazy" decoding="async"></a>
-        <figcaption class="caption">Reference&nbsp;— quad-lift with pusher, Baby Shark VTOL. 3D&nbsp;model: <a href="https://ntnuopen.ntnu.no/ntnu-xmlui/handle/11250/2981320" target="_blank" rel="noopener">B.&nbsp;P.&nbsp;Graesdal, NTNU&nbsp;2021</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a></figcaption>
+      <figure class="item" style="--r: 1.61" data-reveal>
+        <a class="item__media" href="assets/projects/vtol/arch-tilt.png"><img src="assets/projects/vtol/arch-tilt.png" srcset="assets/sized/arch-tilt-18065d15-900.webp 900w, assets/projects/vtol/arch-tilt.png 1678w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 46vw" width="1678" height="1042" alt="Block diagram — tilt-rotor" loading="lazy" decoding="async"></a>
       </figure>
     </div>
+    <p class="credit caption">The aircraft are reference examples, not the design analysed. 3D&nbsp;model: <a href="https://ntnuopen.ntnu.no/ntnu-xmlui/handle/11250/2981320" target="_blank" rel="noopener">B.&nbsp;P.&nbsp;Graesdal, NTNU&nbsp;2021</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>. Photos: NASA/Ken Ulbrich, NASA/Bob Carnahan</p>
     <div class="page-end"><a class="menu-toggle" href="projects.html"><span>All projects</span></a></div>
     <footer class="site-foot caption">
       <a href="mailto:pro.kainz@icloud.com">pro.kainz@icloud.com</a>

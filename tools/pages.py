@@ -8,8 +8,9 @@ Pictures: a new one needs only this in a page,
     <a class="item__media" href="assets/…"><img src="assets/…" alt="…"></a>
 
 and this script writes the rest into the <img>: its width and height, and the
-smaller copies a browser may choose from (srcset, sizes). The copies are WebP,
-lie in assets/sized/ and carry a few letters of the picture's checksum in their
+smaller copies a browser may choose from (srcset, sizes). In a gallery it also
+writes the picture's width to height into its figure (--r), by which site.css
+fills the rows. The copies are WebP, lie in assets/sized/ and carry a few letters of the picture's checksum in their
 name: a changed picture gets a new address, so no browser shows an old one.
 Copies no page uses any more are removed.
 
@@ -44,15 +45,15 @@ QUALITY = 80
 # (2x) screen. Beyond that the picture itself is used.
 WIDTHS = (900, 1700)
 
-# How many of the page's 12 columns the pictures of a gallery take, in turn
-# (as in site.css).
-PLACES = {
-    "gallery--drawings": (6, 4, 4, 6),
-    "gallery--aerial": (7, 4, 4, 6, 5, 4),
-    "gallery--sheet": (3,),
-    "cert__media": (2.8, 4.2),
-}
-# Elsewhere a figure says so itself: span-7 takes seven of them.
+# What a picture stands in, and there: a gallery says how high its rows may be,
+# in percent of its width, and on a phone too if the pictures go in twos there.
+HOLDER = re.compile(r'<div class="(gallery|cards|cert__media)(?: span-(\d+))?"(?: style="--row: ([\d.]+)%(?:; --phone: ([\d.]+)%)?")?')
+FIGURE = re.compile(r'(?:<(?:figure|a) class="(item[^"]*)"[^>]*>\s*)?<(?:a|div) class="item__media"[^>]*>\s*(<img [^>]*>)')
+GAP = .0165  # between two pictures of a row, as a share of the page's width
+LAST = .38   # a last row with more room left than this keeps its height
+# How many of the page's 12 columns the pictures take elsewhere, in turn, the
+# last one over and over. A figure in a chapter says so itself: span-8.
+COLUMNS = {"cards": (8, 6), "cert__media": (2.8, 4.2)}
 SPAN = re.compile(r'\bspan-(\d+)')
 # A phone's screen is three times as sharp as the picture has to be: asking for
 # three quarters of the width gets it the small copy.
@@ -64,6 +65,7 @@ SINGLE = {
     "home__photo": "(max-width: 760px) 184px, 316px",
     "model__still": PHONE + "94vw",
     "hero": "(max-width: 760px) 98vw, 80vw",
+    "lead": "(max-width: 500px) 75vw, (max-width: 1000px) 94vw, 65vw",
 }
 
 ORDER = ("class", "src", "srcset", "sizes", "width", "height", "alt")
@@ -118,30 +120,66 @@ def copies(path):
     return im.size, made
 
 
-def places(page):
-    """Every picture of a page to fill in: (start, end, tag, sizes)."""
+def rows(ratios, row):
+    """The share of the width each picture of a gallery gets, as the browser
+    lays them out (site.css): it puts pictures of the height `row` side by side
+    until the next one would not fit, then lets them fill the row."""
+    lines, used = [[]], 0
+    for ratio in ratios:
+        if lines[-1] and used + GAP + ratio * row > 1:
+            lines.append([])
+            used = 0
+        used += ratio * row + (GAP if lines[-1] else 0)
+        lines[-1].append(ratio)
+    shares = []
+    for line in lines:
+        full = line is not lines[-1] or used + GAP + LAST > 1
+        height = (1 - GAP * (len(line) - 1)) / sum(line) if full else row
+        shares += [ratio * height for ratio in line]
+    return shares
+
+
+def places(page, info):
+    """Every picture of a page to fill in: (start, end, tag, sizes), and every
+    figure of a gallery with its picture's width to height: (start, ratio)."""
+    images, figures = [], []
     for m in re.finditer(r'<img class="(home__photo|model__still)"[^>]*>', page):
-        yield m.start(), m.end(), m.group(0), SINGLE[m.group(1)]
-    galleries = [(m.start(), m.group(1)) for m in
-                 re.finditer(r'class="(?:gallery )?(%s)[ "]' % "|".join(PLACES), page)]
-    seen = {}
-    for m in re.finditer(r'(?:<figure class="([^"]*)"[^>]*>\s*)?<(?:a|div) class="item__media"[^>]*>\s*(<img [^>]*>)', page):
+        images.append((m.start(), m.end(), m.group(0), SINGLE[m.group(1)]))
+    holders = list(HOLDER.finditer(page))
+    inside = {}
+    for m in FIGURE.finditer(page):
         figure, tag = m.group(1) or "", m.group(2)
         if re.search(r'src="[^"]+\.svg"', tag):
             continue  # a drawing in lines needs no copies: its size stands in the page
+        single = [name for name in ("hero", "lead") if name in figure.split()]
         span = SPAN.search(figure)
-        if "hero" in figure.split():
-            sizes = SINGLE["hero"]
+        if single:
+            images.append((m.start(2), m.end(2), tag, SINGLE[single[0]]))
         elif span:
-            sizes = PHONE + f"{round(int(span.group(1)) / 12 * 100)}vw"
+            images.append((m.start(2), m.end(2), tag, PHONE + f"{round(int(span.group(1)) / 12 * 100)}vw"))
         else:
-            before = [g for g in galleries if g[0] < m.start()]
-            if not before:
-                continue
-            columns = PLACES[before[-1][1]]
-            i = seen[before[-1]] = seen.get(before[-1], -1) + 1
-            sizes = (HALF if before[-1][1] == "gallery--sheet" else PHONE) + f"{round(columns[i % len(columns)] / 12 * 100)}vw"
-        yield m.start(2), m.end(2), tag, sizes
+            before = [h for h in holders if h.start() < m.start()]
+            if before:
+                inside.setdefault(before[-1], []).append(m)
+    for holder, found in inside.items():
+        kind, span, row, phone = holder.groups()
+        if kind == "gallery":
+            ratios = [ratio(info, m.group(2)) for m in found]
+            page_share = int(span or 12) / 12 * 95
+            shares = [s * page_share for s in rows(ratios, float(row or 24) / 100)]
+            figures += [(m.start(), r) for m, r in zip(found, ratios)]
+        else:
+            columns = COLUMNS[kind]
+            shares = [columns[min(i, len(columns) - 1)] / 12 * 100 for i in range(len(found))]
+        for m, share in zip(found, shares):
+            small = phone and "item--large" not in m.group(1)
+            images.append((m.start(2), m.end(2), m.group(2), (HALF if small else PHONE) + f"{round(share)}vw"))
+    return images, figures
+
+
+def ratio(info, tag):
+    width, height = info[re.search(r'src="([^"?]+)', tag).group(1)][0]
+    return width / height
 
 
 def filled(tag, sizes, info):
@@ -187,6 +225,7 @@ def committed(name):
 def content(page):
     """A page without what this script writes into it."""
     page = re.sub(r"\?v=\w+", "", page)
+    page = re.sub(r' style="--r: [\d.]+"', "", page)
     return re.sub(r' (?:srcset|sizes|width|height)="[^"]*"', "", page)
 
 
@@ -221,8 +260,10 @@ def main():
 
     wanted = {}
     for name, page in pages.items():
-        for _, _, tag, _ in places(page):
+        for tag in re.findall(r'<img class="(?:home__photo|model__still)"[^>]*>', page) + [m.group(2) for m in FIGURE.finditer(page)]:
             source = re.search(r'src="([^"?]+)', tag).group(1)
+            if source.endswith(".svg"):
+                continue
             if not os.path.exists(os.path.join(ROOT, source)):
                 sys.exit(f"{name}: there is no {source}")
             wanted[source] = None
@@ -233,8 +274,14 @@ def main():
         info = dict(zip(wanted, pool.map(copies, wanted)))
 
     for name, page in pages.items():
-        for start, end, tag, sizes in sorted(places(page), reverse=True):  # from the end, so the places hold
-            page = page[:start] + filled(tag, sizes, info) + page[end:]
+        page = re.sub(r'(<figure class="item[^"]*") style="--r: [\d.]+"', r"\1", page)
+        images, figures = places(page, info)
+        changes = [(start, end, filled(tag, sizes, info)) for start, end, tag, sizes in images]
+        for start, r in figures:
+            end = page.index('"', page.index('"', start) + 1) + 1
+            changes.append((start, end, page[start:end] + f' style="--r: {r:.4g}"'))
+        for start, end, text in sorted(changes, reverse=True):  # from the end, so the places hold
+            page = page[:start] + text + page[end:]
         for file, v in version.items():
             page = re.sub(rf'(["/]{re.escape(file)})(\?v=\w+)?"', rf'\1?v={v}"', page)
         write(name, page)

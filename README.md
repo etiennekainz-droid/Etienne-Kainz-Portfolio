@@ -9,9 +9,9 @@ three.js, for the 3D model on one page, and the site serves it itself.
 | File | What it is |
 | --- | --- |
 | `index.html` | Home: one screen, no scrolling. Name, photo, the four categories, e-mail. |
-| `projects.html` | The projects, one card each, the countershaft first. |
-| `night-light.html`, `countershaft.html`, `rod-end.html`, `scissor-lift.html`, `vtol-study.html`, `rocket-sim.html`, `rocket-design.html` | One page per project: the text at the top, the pictures below. The countershaft page is in German and in chapters, with a 3D model, tables, charts and downloads. |
-| `drawings.html` | Drawings + Misc: exactly what is in that media folder, shuffled so that pictures of the same kind, project or format do not stand together, the tall ones in the narrow places. |
+| `projects.html` | The projects, a picture and a name each, the countershaft first and large. |
+| `night-light.html`, `countershaft.html`, `rod-end.html`, `scissor-lift.html`, `vtol-study.html`, `rocket-sim.html`, `rocket-design.html` | One page per project: its name, one large picture with a sentence beside it, then the other pictures in rows. The countershaft page is in German and in chapters, with a 3D model, tables, charts and downloads. |
+| `drawings.html` | Drawings + Misc: exactly what is in that media folder, shuffled so that pictures of the same kind or project do not stand together. |
 | `aerial.html` | Aerial Photography. |
 | `certifications.html` | The courses. |
 | `404.html` | Shown for any address that does not exist. Its paths start with `/`. |
@@ -31,45 +31,53 @@ pip3 install pillow        # once
 python3 tools/pages.py
 ```
 
-It writes each picture's size into the pages, makes the smaller copies that
+It writes each picture's size and its place in its row into the pages, makes the smaller copies that
 phones and galleries load (`assets/sized/`, never edited by hand), removes
 those no longer needed, stamps new versions on the styles and scripts so that
 no browser shows old ones, and keeps `sitemap.xml` with the day each page last
 changed. It stops if a picture is missing, and changes nothing when there is
 nothing to do.
 
-**A picture.** Copy a `<figure>` in the page and change four things: the link,
-`src`, `alt` and the caption. Leave out `srcset`, `sizes`, `width` and
-`height`; the tool adds them.
+**As little text as possible.** Pictures have no captions, neither on the page
+nor when they are opened. What one shows stands in its `alt`, for screen
+readers and search engines, so that has to say it all.
+
+**A picture.** Copy a `<figure>` in the page and change three things: the link,
+`src` and `alt`. Leave out `srcset`, `sizes`, `width`, `height` and `style`; the
+tool adds them. Take the location out of photos first (EXIF).
 
 ```html
 <figure class="item" data-reveal>
-  <a class="item__media" href="assets/drawings/new.jpg"><img src="assets/drawings/new.jpg" alt="Flange, hand-drafted" loading="lazy" decoding="async"></a>
-  <figcaption class="caption">Flange — hand-drafted detail drawing</figcaption>
+  <a class="item__media" href="assets/drawings/new.jpg"><img src="assets/drawings/new.jpg" alt="Flange, hand-drafted detail drawing" loading="lazy" decoding="async"></a>
 </figure>
 ```
 
-`item--small` on the figure keeps a picture under about 700 px wide out of the
-wide places. Take the location out of photos first (EXIF).
+**Rows.** A gallery fills rows of one height with whole pictures, whatever their
+format. `--row` on it says how high a row may be, in percent of its width:
+`<div class="gallery" style="--row: 21%">`. A smaller number puts more pictures
+side by side. If the last row does not come out full, change the number a
+little or move a picture. On a phone each picture takes the whole width; with
+`--phone: 42%` as well they go in twos, and those with `item--large` alone.
 
-**Pictures by others** carry their source in the caption: photos by NASA, which
-are free to use with that credit, and the Baby Shark model (CC BY 4.0). The
-trade study's PDF names its pictures on the last page. Any other picture needs
-its owner's permission first.
+**Pictures by others** are credited in one line under the pictures of their page
+(`credit`): photos by NASA, which are free to use with that credit, and the
+Baby Shark model (CC BY 4.0). The trade study's PDF names its pictures on the
+last page. Any other picture needs its owner's permission first.
 
 **The drawn figures** (hover power, nozzle contour, chamber sizing) are
 calculated by `tools/figures.js` from the numbers of the study and the lecture.
 It is only needed when one of them changes; its first lines say how to run it.
 
 **The countershaft page.** A figure there says itself how many of the twelve
-columns it takes (`span-4`, `span-8`, `span-12`); `gallery--sheet` is the grid
-of small pictures. Its numbers come from the strength calculation, which the
+columns it takes (`span-4`, `span-8`, `span-12`); several together are a
+`gallery` like everywhere else. Its numbers come from the strength calculation, which the
 page offers as a workbook and as a PDF: a changed value has to change in all
 three. The charts are SVG on white (`is-light chart`) and are never made
 smaller than they can be read: on a phone they scroll sideways.
 
-**A project.** Copy a project page and change its text, its pictures and, in
-the head, the title, the description and the addresses. Then add a card to
+**A project.** Copy a project page and change its name, its sentence, its
+pictures and, in the head, the title, the description and the addresses. The
+large picture (`lead`) is the one of its card. Then add the card to
 `projects.html` and a picture to `SHARE` in `tools/thumbs.py`, and run both
 tools.
 
@@ -80,11 +88,14 @@ after it.
 
 ## How it works
 
-- `site.css` — all styles. Type is Geist and Geist Mono, self-hosted in
+- `site.css` — all styles. The one typeface is Geist, self-hosted in
   `assets/fonts/` (SIL Open Font License, `assets/fonts/OFL.txt`).
 - `site.js` — the menu; page changes, which swap `<main>` in place so that the
   sky never restarts, and which remember how far down each page was; pictures
   flowing in as they come up; the preview cards; and the viewer.
+  - Between Projects and a project, the project's picture moves from its card to
+    its place on the page and back (View Transitions). A browser that does not
+    know them fades the pages as everywhere else.
   - The preview cards: pointing at a category deals six of its pictures out of
     the label. It opens in two steps: the first click or tap holds the pile,
     the second one (on the label, a card or the hint below) opens the page.
