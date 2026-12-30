@@ -22,9 +22,9 @@
   <link rel="icon" href="assets/brand/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=878af6d2">
+  <link rel="stylesheet" href="site.css?v=4f9f4587">
   <script src="field.js?v=69342ca6" defer></script>
-  <script src="site.js?v=a1fd49d6" defer></script>
+  <script src="site.js?v=3b8dd055" defer></script>
   <script src="https://gc.zgo.at/count.js" data-goatcounter="https://eckainz.goatcounter.com/count" async></script>
 </head>
 <body data-page="project">
@@ -48,29 +48,25 @@
   </div>
 
   <main class="page" id="main" tabindex="-1">
-    <header class="page-head page-head--project">
+    <header class="page-head page-head--project page-head--lead">
       <p class="page-head__meta label"><a href="projects.html">← Projects</a></p>
       <h1 class="shine">Two-Stage Rocket Simulation</h1>
-      <div class="page-head__text">
-        <p>A numerical ascent model in Python for a small two-stage rocket, integrated with a fourth-order Runge–Kutta scheme: thrust, drag in an exponential atmosphere, falling mass, staging, and a second stage that ignites only below 25&nbsp;kPa of dynamic pressure.</p>
-        <p>With 200&nbsp;N for 8&nbsp;s and then 120&nbsp;N for 6&nbsp;s, the modelled rocket reaches about 1,680&nbsp;m after 24&nbsp;s, at a top speed of 164&nbsp;m/s.</p>
-      </div>
-      <div class="page-head__docs label">
-        <a href="assets/docs/two-stage-rocket-simulation.pdf" target="_blank" rel="noopener">Simulation report <span>PDF, 4 pages</span></a>
+      <figure class="item lead">
+        <a class="item__media" href="assets/projects/rocket-sim/results.png"><img src="assets/projects/rocket-sim/results.png" srcset="assets/sized/results-e5f57fdb-900.webp 900w, assets/projects/rocket-sim/results.png 1800w" sizes="(max-width: 500px) 75vw, (max-width: 1000px) 94vw, 65vw" width="1800" height="1271" alt="Results — trajectory and staging" fetchpriority="high" loading="eager" decoding="async"></a>
+      </figure>
+      <div class="page-head__side">
+        <p>An ascent model in Python: thrust, drag, falling mass, staging and an ignition gate on dynamic pressure.</p>
+        <div class="page-head__docs">
+          <a href="assets/docs/two-stage-rocket-simulation.pdf" target="_blank" rel="noopener">Simulation report <span>PDF</span></a>
+        </div>
       </div>
     </header>
-    <div class="gallery gallery--drawings">
-      <figure class="item" data-reveal>
-        <a class="item__media" href="assets/projects/rocket-sim/results.png"><img src="assets/projects/rocket-sim/results.png" srcset="assets/sized/results-e5f57fdb-900.webp 900w, assets/projects/rocket-sim/results.png 1800w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 50vw" width="1800" height="1271" alt="Results — trajectory and staging" loading="eager" decoding="async"></a>
-        <figcaption class="caption">Results&nbsp;— trajectory and staging</figcaption>
+    <div class="gallery" style="--row: 30%">
+      <figure class="item" style="--r: 0.7034" data-reveal>
+        <a class="item__media" href="assets/projects/rocket-sim/physics.png"><img src="assets/projects/rocket-sim/physics.png" srcset="assets/sized/physics-a5fe9247-900.webp 900w, assets/projects/rocket-sim/physics.png 1162w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 26vw" width="1162" height="1652" alt="Physics and parameters" loading="lazy" decoding="async"></a>
       </figure>
-      <figure class="item" data-reveal>
-        <a class="item__media" href="assets/projects/rocket-sim/physics.png"><img src="assets/projects/rocket-sim/physics.png" srcset="assets/sized/physics-a5fe9247-900.webp 900w, assets/projects/rocket-sim/physics.png 1162w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1162" height="1652" alt="Physics and parameters" loading="eager" decoding="async"></a>
-        <figcaption class="caption">Physics and parameters</figcaption>
-      </figure>
-      <figure class="item" data-reveal>
-        <a class="item__media" href="assets/projects/rocket-sim/code.png"><img src="assets/projects/rocket-sim/code.png" srcset="assets/sized/code-3c103e6b-900.webp 900w, assets/projects/rocket-sim/code.png 1216w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 33vw" width="1216" height="683" alt="Simulation source — Python" loading="lazy" decoding="async"></a>
-        <figcaption class="caption">Simulation source&nbsp;— Python</figcaption>
+      <figure class="item" style="--r: 1.78" data-reveal>
+        <a class="item__media" href="assets/projects/rocket-sim/code.png"><img src="assets/projects/rocket-sim/code.png" srcset="assets/sized/code-3c103e6b-900.webp 900w, assets/projects/rocket-sim/code.png 1216w" sizes="(max-width: 500px) 75vw, (max-width: 760px) 94vw, 67vw" width="1216" height="683" alt="Simulation source — Python" loading="lazy" decoding="async"></a>
       </figure>
     </div>
     <div class="page-end"><a class="menu-toggle" href="projects.html"><span>All projects</span></a></div>

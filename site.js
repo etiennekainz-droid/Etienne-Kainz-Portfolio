@@ -155,11 +155,10 @@
     let shade = null;
     let stage = null;
     let track = null;
-    let caption = null;
-    let count = null;
+    let said = null;        // what a screen reader hears of a picture
     let slides = [];        // left, middle, right
     let items = [];         // the pictures of the page
-    let language = "";      // and the language of their words
+    let language = "";      // and the language of their descriptions
     let index = 0;
     let isOpen = false;
     let turn = 0;           // counts opening and closing, so a late timer knows it is late
@@ -185,15 +184,12 @@
       items = all("a.item__media", scope).map((link) => {
         const img = link.querySelector("img");
         const figure = link.closest("figure") || link;
-        const words = figure.querySelector("figcaption");
         return {
           link: link,
           img: img,
           w: Number(img.getAttribute("width")) || 1600,
           h: Number(img.getAttribute("height")) || 1200,
-          light: figure.classList.contains("is-light"),
-          words: words ? words.innerHTML : "",
-          text: words ? words.textContent : link.getAttribute("data-caption") || ""
+          light: figure.classList.contains("is-light")
         };
       });
     }
@@ -211,15 +207,14 @@
         '<div class="viewer__stage"><div class="viewer__track">' +
           '<div class="viewer__slide"></div><div class="viewer__slide"></div><div class="viewer__slide"></div>' +
         '</div></div>' +
-        '<div class="viewer__bar caption"><p class="viewer__caption" aria-live="polite"></p><p class="viewer__count"></p></div>' +
+        '<p class="offscreen" role="status"></p>' +
         '<button class="viewer__nav viewer__nav--prev" type="button" aria-label="Previous picture">←</button>' +
         '<button class="viewer__nav viewer__nav--next" type="button" aria-label="Next picture">→</button>' +
         '<button class="viewer__close menu-toggle" type="button"><span>Close</span></button>';
       shade = el.querySelector(".viewer__shade");
       stage = el.querySelector(".viewer__stage");
       track = el.querySelector(".viewer__track");
-      caption = el.querySelector(".viewer__caption");
-      count = el.querySelector(".viewer__count");
+      said = el.querySelector("[role='status']");
       slides = all(".viewer__slide", el).map((node) => ({ el: node, item: null, img: null, w: 0, h: 0, most: 1 }));
       el.querySelector(".viewer__nav--prev").addEventListener("click", () => go(-1));
       el.querySelector(".viewer__nav--next").addEventListener("click", () => go(1));
@@ -330,10 +325,8 @@
 
     function label() {
       const item = items[index];
-      caption.lang = language;
-      if (item.words) caption.innerHTML = item.words;
-      else caption.textContent = item.text;
-      count.textContent = String(index + 1).padStart(2, "0") + " / " + String(items.length).padStart(2, "0");
+      said.lang = language;
+      said.textContent = item.img.alt + (items.length > 1 ? " (" + (index + 1) + " / " + items.length + ")" : "");
     }
 
     // ---------------------------------------------------- opening and closing
@@ -1078,7 +1071,7 @@
     function hold(link, byTouch, x, y) {
       build();
       const words = (byTouch ? "Tap" : "Click") + " again to open";
-      hint.textContent = words + "\u00a0↗";
+      hint.textContent = words;
       status.textContent = words + " " + link.textContent.trim();
       open(link, byTouch);
       place(link);
@@ -1219,12 +1212,14 @@
     markCurrent();
     field().setScene(page);
     if (page === "home" && window.matchMedia("(hover: hover)").matches) setTimeout(deck.warm, 1200);
+    if (page === "projects") setTimeout(() => all(".item--project", main).forEach((card) => fetchPage(new URL(card.href)).catch(() => {})), 900);
   }
 
   // ---------------------------------------------------------------- router
   // Internal links swap <main> in place, so the sky never restarts; the
   // change sends a ring through it from where the link was clicked. Pages are
-  // fetched as soon as a link is pointed at or touched.
+  // fetched as soon as a link is pointed at or touched, those of the projects
+  // as soon as their list is there.
   let turns = 0;
   const pages = new Map();
 
@@ -1272,45 +1267,97 @@
     return url;
   }
 
-  function navigate(url, push, x, y) {
+  // A project's picture where it stands now: on its card in the list, or at
+  // the top of its own page. Null while it is out of sight.
+  function picture(name) {
+    const holder = body.getAttribute("data-page") === "projects"
+      ? all("main .item--project").find((card) => pageName(card.href) === name)
+      : name === pageName(shown) && doc.querySelector("main .lead, main .hero");
+    const media = holder && holder.querySelector(".item__media");
+    const box = media && media.getBoundingClientRect();
+    return box && box.bottom > 80 && box.top < window.innerHeight - 80 ? media : null;
+  }
+
+  // The next page in place of this one: all but how the change looks.
+  function swap(next, url, push) {
+    const main = next.querySelector("main");
+    if (push) {
+      step = newStep();
+      window.history.pushState({ step: step }, "", url.href);
+    } else {
+      step = (window.history.state && window.history.state.step) || newStep();
+      window.history.replaceState({ step: step }, "");
+    }
+    shown = address(url);
+    doc.title = next.title;
+    syncHead(next);
+    body.setAttribute("data-page", next.body.getAttribute("data-page") || "page");
+    // One page is in German; the menu around it stays as it is.
+    if (!main.lang) main.lang = next.documentElement.lang;
+    doc.querySelector("main").replaceWith(doc.importNode(main, true));
+    window.scrollTo(0, push ? 0 : places[step] || 0);
+    initPage();
+    countView();
+    doc.querySelector("main").focus({ preventScroll: true });
+    status.lang = main.lang;
+    status.textContent = doc.title;
+  }
+
+  // Between the list and a project, the project's picture goes from its one
+  // place to its other one, and the rest changes behind it.
+  function glide(next, url, push, from, name) {
+    const small = from.querySelector("img");
+    let to = null;
+    from.style.viewTransitionName = "lead";
+    const change = doc.startViewTransition(() => {
+      swap(next, url, push);
+      to = picture(name);
+      if (!to) return null;
+      const img = to.querySelector("img");
+      const lead = closest(to, ".lead, .hero");
+      if (lead) lead.style.animation = "none"; // it does not rise as well
+      to.style.viewTransitionName = "lead";
+      // The large file may still be on its way: until then, the one from before.
+      img.classList.remove("is-loading");
+      if (small.getAttribute("src") === img.getAttribute("src")) {
+        to.style.background = 'url("' + (small.currentSrc || small.src) + '") 50% / cover';
+      }
+      return Promise.race([img.decode().catch(() => {}), wait(250)]);
+    });
+    const done = () => { if (to) to.style.viewTransitionName = ""; };
+    change.ready.catch(() => {}); // left out, by a hidden tab for one: the page is there all the same
+    change.finished.then(done, done);
+    return change.updateCallbackDone;
+  }
+
+  // `still`: the browser has already shown the way there itself, as a phone
+  // does when its Back is a swipe.
+  function navigate(url, push, x, y, still) {
     const mine = ++turns;
-    if (!body.classList.contains("is-leaving")) keepPlace();
+    const leaving = body.classList.contains("is-leaving");
+    const name = pageName(body.getAttribute("data-page") === "projects" ? url.href : shown);
+    const between = body.getAttribute("data-page") === "projects" || pageName(url.href) === "projects";
+    const from = between && doc.startViewTransition && !still && !leaving && !calm() &&
+      !root.classList.contains("is-locked") ? picture(name) : null;
+    if (!leaving) keepPlace();
     deck.launch();
     viewer.close(true, true);
     setMenu(false, true);
-    body.classList.add("is-leaving");
+    if (!from) body.classList.add("is-leaving");
     field().pulse(x, y);
-    Promise.all([fetchPage(url), wait(calm() ? 0 : 380)]).then(([html]) => {
-      if (mine !== turns) return;
+    Promise.all([fetchPage(url), wait(from || still || calm() ? 0 : 380)]).then(([html]) => {
+      if (mine !== turns) return null;
       const next = new DOMParser().parseFromString(html, "text/html");
-      const nextMain = next.querySelector("main");
-      if (!nextMain) throw new Error("no main");
-      if (push) {
-        step = newStep();
-        window.history.pushState({ step: step }, "", url.href);
-      } else {
-        step = (window.history.state && window.history.state.step) || newStep();
-        window.history.replaceState({ step: step }, "");
-      }
-      shown = address(url);
-      doc.title = next.title;
-      syncHead(next);
-      body.setAttribute("data-page", next.body.getAttribute("data-page") || "page");
+      if (!next.querySelector("main")) throw new Error("no main");
+      if (from) return glide(next, url, push, from, name);
       body.classList.add("is-entering");
-      // One page is in German; the menu around it stays as it is.
-      if (!nextMain.lang) nextMain.lang = next.documentElement.lang;
-      doc.querySelector("main").replaceWith(doc.importNode(nextMain, true));
-      window.scrollTo(0, push ? 0 : places[step] || 0);
-      initPage();
-      countView();
+      swap(next, url, push);
       body.classList.remove("is-leaving");
       // One frame in the entering state, then let the transition run.
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => body.classList.remove("is-entering"));
       });
-      doc.querySelector("main").focus({ preventScroll: true });
-      status.lang = nextMain.lang;
-      status.textContent = doc.title;
+      return null;
     }).catch(() => {
       if (mine !== turns) return;
       if (url.href === window.location.href) window.location.reload();
@@ -1370,7 +1417,7 @@
     if (event.key === "Escape" && menuOpen()) setMenu(false);
   });
 
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", (event) => {
     const here = new URL(window.location.href);
     if (viewer.popped() && address(here) === shown) return;
     if (address(here) === shown && !body.classList.contains("is-leaving")) {
@@ -1378,7 +1425,7 @@
       step = (window.history.state && window.history.state.step) || step;
       return;
     }
-    navigate(here, false);
+    navigate(here, false, undefined, undefined, event.hasUAVisualTransition);
   });
 
   // Back to a page the browser has kept as it was left: it may have been left
